@@ -968,48 +968,6 @@
         }
       }
     },
-    "/pos/checkout": {
-      "post": {
-        "summary": "Process retail counter sale checkout with KRA 16% VAT computation",
-        "tags": [
-          "Point of Sale (POS)"
-        ],
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/IdempotencyKeyHeader"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CheckoutRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Sale completed and receipt recorded"
-          },
-          "400": {
-            "description": "Invalid checkout payload or insufficient inventory"
-          },
-          "409": {
-            "description": "An identical request is already in flight (IDEMPOTENCY_IN_PROGRESS)"
-          },
-          "422": {
-            "description": "Idempotency key reused with a different payload, path, query string, or principal (IDEMPOTENCY_PAYLOAD_MISMATCH)"
-          }
-        }
-      }
-    },
     "/products": {
       "get": {
         "summary": "Search product catalog with pricing, category, and real-time stock balances",

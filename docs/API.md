@@ -20,7 +20,7 @@ This specification document serves as the operational reference manual specifica
 - **Operations Control Tower Telemetry** (`/api/v1/control-tower`)
 - **Durable Offline Edge Synchronization** (`/api/v1/offline`)
 - **Fleet Vehicles & Driver Management** (`/api/v1/vehicles`, `/api/v1/drivers`)
-- **Counter POS Booking & Fiscal Payments** (`/api/v1/pos`, `/api/v1/kenya`)
+- **Fiscal Payments & M-Pesa Integration** (`/api/v1/kenya`, `/api/v1/payments`)
 
 ### Route Coverage & Reference Matrix
 The SwiftTrack backend mounts 32 versioned route modules under `/api/v1` (`server/routes/v1/index.js`), comprising 330+ registered endpoints. By architectural design:
@@ -41,7 +41,6 @@ The SwiftTrack backend mounts 32 versioned route modules under `/api/v1` (`serve
 | `/offline` | Edge sync, idempotency replays | `docs/API.md` §10 |
 | `/vehicles` | Fleet inventory, capacity, maintenance status | `docs/API.md` §11 |
 | `/drivers` | Driver profiles, status history, performance, incidents | `docs/API.md` §11 |
-| `/pos` | Counter parcel booking checkout | `docs/API.md` §12 & `server/docs/openapi.json` |
 | `/kenya` | M-Pesa Daraja STK push simulation | `docs/API.md` §12 |
 | `/branches` | Regional hubs, branches, stations | `server/docs/openapi.json` |
 | `/products` | Catalog, SKUs, barcode lookup, pricing | `server/docs/openapi.json` |
@@ -78,7 +77,7 @@ The SwiftTrack backend mounts 32 versioned route modules under `/api/v1` (`serve
 - [9. Operations Control Tower Telemetry (`/api/v1/control-tower`)](#9-operations-control-tower-telemetry-apiv1control-tower)
 - [10. Durable Offline Edge Synchronization (`/api/v1/offline`)](#10-durable-offline-edge-synchronization-apiv1offline)
 - [11. Fleet Vehicles & Driver Management (`/api/v1/vehicles`, `/api/v1/drivers`)](#11-fleet-vehicles--driver-management-apiv1vehicles-apiv1drivers)
-- [12. Counter POS Booking & Fiscal Output VAT (`/api/v1/pos`, `/api/v1/kenya`)](#12-counter-pos-booking--fiscal-output-vat-apiv1pos-apiv1kenya)
+- [12. M-Pesa Integration & Fiscal Payments (`/api/v1/kenya`)](#12-m-pesa-integration--fiscal-payments-apiv1kenya)
 
 ---
 
@@ -169,7 +168,7 @@ Only `2xx` responses are persisted and eligible for replay. Records live in the 
 **Example**
 
 ```http
-POST /api/v1/pos/checkout HTTP/1.1
+POST /api/v1/shipments HTTP/1.1
 Authorization: Bearer eyJhbGciOi...
 Idempotency-Key: 8f14e45f-ea4f-4f1a-9c2b-7a3f0c9d2b61
 Content-Type: application/json
@@ -862,21 +861,9 @@ A retry with an identical key, path, query string, body, and user returns the or
 
 ---
 
-## 12. Counter POS Booking & Fiscal Output VAT (`/api/v1/pos`, `/api/v1/kenya`)
+## 12. M-Pesa Integration & Fiscal Payments (`/api/v1/kenya`)
 
-### 12.1 Walk-in Booking POS Checkout
-`POST /api/v1/pos/checkout`
-- **Request Body:**
-  ```json
-  {
-    "tender_method": "MPESA",
-    "amount_kes": 1566.00,
-    "waybill_id": 42,
-    "customer_phone": "+254711000111"
-  }
-  ```
-
-### 12.2 M-Pesa Daraja STK Push Prompt
+### 12.1 M-Pesa Daraja STK Push Prompt
 `POST /api/v1/kenya/mpesa/stk-push`
 - **Request Body:**
   ```json

@@ -3,7 +3,6 @@
 const assert = require('node:assert');
 const http = require('node:http');
 const app = require('../../server/server.js');
-const cleanupBranchFixture = require('./cleanupBranchFixture.js');
 
 console.log('\n============================================================');
 console.log('  SWIFTTRACK PENETRATION SUITE: CSRF, CORS & BODY LIMITS');
@@ -112,63 +111,31 @@ async function runTest(name, fn) {
         });
 
         await runTest('1.3: Cross-origin mutating request with custom X-CSRF-Protection header passes CSRF guard', async () => {
-            const csrfCode = `CSRF_${Date.now().toString().slice(-4)}`;
-            let createdId = null;
-            try {
-                const res = await makeRequest('/api/v1/branches', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Origin': approvedOrigin,
-                        'X-CSRF-Protection': '1',
-                        'Authorization': `Bearer ${token}`
-                    },
-                    body: {
-                        code: csrfCode,
-                        name: 'Legit Request with CSRF Token',
-                        city: 'Nairobi',
-                        address: 'CBD Hub',
-                        phone: '+254700000000',
-                        email: 'csrf@test.ke'
-                    }
-                });
-                // Passes CSRF guard (returns 200 or 201)
-                assert([200, 201].includes(res.status), `Expected 200/201, got ${res.status}`);
-                createdId = res.body?.data?.id || res.body?.id;
-            } finally {
-                if (createdId) {
-                    await cleanupBranchFixture(createdId);
-                }
-            }
+            const res = await makeRequest('/api/v1/branches', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Origin': approvedOrigin,
+                    'X-CSRF-Protection': '1'
+                },
+                body: {}
+            });
+            // CSRF passes; authentication rejects the request before any branch can be created.
+            assert.strictEqual(res.status, 401, `Expected downstream authentication failure, got ${res.status}`);
         });
 
         await runTest('1.4: Bearer authorization header exempts programmatic API clients from CSRF', async () => {
-            const bearCode = `BEAR_${Date.now().toString().slice(-4)}`;
-            let createdId = null;
-            try {
-                const res = await makeRequest('/api/v1/branches', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Origin': approvedOrigin,
-                        'Authorization': `Bearer ${token}`
-                    },
-                    body: {
-                        code: bearCode,
-                        name: 'API Client Hub',
-                        city: 'Mombasa',
-                        address: 'Port Hub',
-                        phone: '+254700000001',
-                        email: 'bearer@test.ke'
-                    }
-                });
-                assert([200, 201].includes(res.status), `Expected 200/201, got ${res.status}`);
-                createdId = res.body?.data?.id || res.body?.id;
-            } finally {
-                if (createdId) {
-                    await cleanupBranchFixture(createdId);
-                }
-            }
+            const res = await makeRequest('/api/v1/branches', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Origin': approvedOrigin,
+                    'Authorization': `Bearer ${token}`
+                },
+                body: {}
+            });
+            // The request reaches branch validation, which rejects the empty payload without writing.
+            assert.strictEqual(res.status, 400, `Expected branch validation failure, got ${res.status}`);
         });
 
         // -------------------------------------------------------------

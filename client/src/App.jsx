@@ -35,6 +35,7 @@ const DriversView = React.lazy(() => import('./views/DriversView.jsx').then(m =>
 const VehiclesView = React.lazy(() => import('./views/VehiclesView.jsx').then(m => ({ default: m.VehiclesView })));
 const CommunicationsView = React.lazy(() => import('./views/CommunicationsView.jsx').then(m => ({ default: m.CommunicationsView })));
 const ShipmentsView = React.lazy(() => import('./views/ShipmentsView.jsx').then(m => ({ default: m.ShipmentsView })));
+const ParcelCounterBooking = React.lazy(() => import('./components/shipments/ParcelBookingModal.jsx').then(m => ({ default: m.ParcelCounterBooking })));
 const HubOperationsView = React.lazy(() => import('./views/HubOperationsView.jsx').then(m => ({ default: m.HubOperationsView })));
 const CodReconciliationView = React.lazy(() => import('./views/CodReconciliationView.jsx').then(m => ({ default: m.CodReconciliationView })));
 const LoginView = React.lazy(() => import('./views/LoginView.jsx').then(m => ({ default: m.LoginView })));
@@ -53,7 +54,7 @@ const VIEW_PERMISSIONS = {
   drivers: ['SUPER_ADMIN', 'BRANCH_MANAGER', 'DISPATCHER'],
   vehicles: ['SUPER_ADMIN', 'BRANCH_MANAGER', 'DISPATCHER'],
   driver: ['DRIVER'],
-  pos: ['SUPER_ADMIN', 'BRANCH_MANAGER'],
+  booking: ['SUPER_ADMIN', 'BRANCH_MANAGER', 'DISPATCHER'],
   'cod-finance': ['SUPER_ADMIN', 'BRANCH_MANAGER'],
   shipments: ['SUPER_ADMIN', 'BRANCH_MANAGER', 'DISPATCHER'],
   payments: ['SUPER_ADMIN', 'BRANCH_MANAGER'],
@@ -66,7 +67,7 @@ const VIEW_PERMISSIONS = {
 
 function AccessDeniedView({ currentView, userRole, onNavigateHome }) {
   return (
-    <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-4 min-h-[420px]">
+    <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-4 min-h-105">
       <div className="w-16 h-16 rounded-2xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400 shadow-xl shadow-rose-500/10">
         <ShieldOff className="w-8 h-8" />
       </div>
@@ -421,6 +422,8 @@ function MainApp() {
         return <OperationsControlTower onNavigate={setCurrentView} />;
       case 'shipments':
         return <ShipmentsView onNavigate={setCurrentView} />;
+      case 'booking':
+        return <ParcelCounterBooking user={user} selectedBranch={selectedBranch} onNavigate={setCurrentView} />;
       case 'hub-operations':
         return <HubOperationsView />;
       case 'cod-finance':
@@ -499,7 +502,7 @@ function MainApp() {
 
         <main
           ref={mainScrollRef}
-          className="flex-1 overflow-y-auto p-3 sm:p-4 lg:p-5 [scrollbar-gutter:stable]"
+          className="flex-1 overflow-y-auto p-3 sm:p-4 lg:p-5 scrollbar-gutter-stable"
         >
           <div className={`w-full ${currentView === 'vehicles' || currentView === 'drivers' ? '' : 'max-w-[1760px] mx-auto'}`}>
             <ErrorBoundary key={currentView}>

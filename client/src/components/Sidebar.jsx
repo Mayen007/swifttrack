@@ -66,6 +66,12 @@ export function Sidebar({
           icon: Package,
           roles: ['SUPER_ADMIN', 'BRANCH_MANAGER', 'DISPATCHER'],
         },
+        {
+          id: 'booking',
+          label: 'Book a Parcel',
+          icon: PackagePlus,
+          roles: ['SUPER_ADMIN', 'BRANCH_MANAGER', 'DISPATCHER'],
+        },
       ],
     },
     {
@@ -195,13 +201,13 @@ export function Sidebar({
 
   const renderNavContent = (collapsed = false) => (
     <div
-      className={`flex-1 overflow-y-auto py-3 space-y-4 [scrollbar-gutter:stable] overflow-x-hidden ${collapsed ? 'px-2' : 'px-3'
+      className={`flex-1 overflow-y-auto py-3 space-y-4 scrollbar-gutter-stable overflow-x-hidden ${collapsed ? 'px-2' : 'px-3'
         }`}
     >
       {/* Active Operational Context Instrument */}
       {collapsed ? (
         <div
-          className="w-10 h-10 mx-auto rounded bg-[#141822] border border-[#222834] flex flex-col items-center justify-center relative group cursor-default shrink-0"
+          className="w-10 h-10 mx-auto rounded bg-[#141822] border border-surface-border flex flex-col items-center justify-center relative group cursor-default shrink-0"
           title={`${selectedBranch?.name || 'Enterprise HQ'} (${role || 'HQ'})`}
         >
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 absolute top-1.5 right-1.5" />
@@ -211,7 +217,7 @@ export function Sidebar({
           </span>
 
           {/* Hover Floating Tooltip */}
-          <div className="absolute left-full ml-3 px-2.5 py-1.5 rounded bg-[#181d28] border border-[#222834] text-xs font-mono text-white whitespace-nowrap shadow-2xl z-50 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+          <div className="absolute left-full ml-3 px-2.5 py-1.5 rounded bg-surface-secondary border border-surface-border text-xs font-mono text-white whitespace-nowrap shadow-2xl z-50 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150">
             <div className="font-bold text-white font-sans">
               {selectedBranch?.name || 'Enterprise HQ'}
             </div>
@@ -219,7 +225,7 @@ export function Sidebar({
           </div>
         </div>
       ) : (
-        <div className="p-3 rounded bg-[#141822] border border-[#222834]">
+        <div className="p-3 rounded bg-[#141822] border border-surface-border">
           <div className="flex items-center justify-between text-[10px] font-bold text-slate-400 uppercase tracking-widest font-mono">
             <span className="flex items-center gap-1.5">
               <MapPin className="w-3 h-3 text-emerald-400" />
@@ -228,7 +234,7 @@ export function Sidebar({
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
           </div>
           <div className="mt-2 flex items-center justify-between">
-            <p className="text-xs font-bold text-white truncate max-w-[130px] font-sans">
+            <p className="text-xs font-bold text-white truncate max-w-32.5 font-sans">
               {selectedBranch?.name || 'Enterprise HQ'}
             </p>
             <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-[#1c2333] text-amber-300 border border-[#2c374d]">
@@ -283,7 +289,7 @@ export function Sidebar({
                     />
 
                     {/* Floating Tooltip in Collapsed Mode */}
-                    <div className="absolute left-full ml-3 px-2.5 py-1.5 rounded bg-[#181d28] border border-[#222834] text-xs font-mono text-white whitespace-nowrap shadow-2xl z-50 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 flex items-center gap-2">
+                    <div className="absolute left-full ml-3 px-2.5 py-1.5 rounded bg-surface-secondary border border-surface-border text-xs font-mono text-white whitespace-nowrap shadow-2xl z-50 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 flex items-center gap-2">
                       <span className="font-sans font-medium text-slate-100">{item.label}</span>
                       <span className="text-[10px] text-amber-400 font-mono">
                         [{section.title}]
@@ -338,24 +344,24 @@ export function Sidebar({
       {/* 1. DESKTOP INSTRUMENT SIDEBAR (COLLAPSIBLE w-16 <-> w-64) */}
       <aside
         className={`hidden lg:flex ${isCollapsed ? 'w-16' : 'w-64'
-          } bg-[#0f1219] border-r border-[#222834] flex-col shrink-0 h-full select-none z-20 transition-[width] duration-200 ease-in-out`}
+          } bg-[#0f1219] border-r border-surface-border flex-col shrink-0 h-full select-none z-20 transition-[width] duration-200 ease-in-out`}
       >
         {renderNavContent(isCollapsed)}
 
         {/* Telemetry Status & Collapse Control Footer */}
         {isCollapsed ? (
-          <div className="p-2 border-t border-[#222834] bg-[#0c0e12] flex flex-col items-center justify-center gap-1">
+          <div className="p-2 border-t border-surface-border bg-[#0c0e12] flex flex-col items-center justify-center gap-1">
             <button
               onClick={onToggleCollapse}
               title="Expand Sidebar (Ctrl+B)"
               aria-label="Expand sidebar"
-              className="w-10 h-8 rounded bg-[#141822] hover:bg-[#1e2535] border border-[#222834] flex items-center justify-center text-slate-400 hover:text-amber-400 transition-colors cursor-pointer"
+              className="w-10 h-8 rounded bg-[#141822] hover:bg-[#1e2535] border border-surface-border flex items-center justify-center text-slate-400 hover:text-amber-400 transition-colors cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>
         ) : (
-          <div className="p-3 border-t border-[#222834] bg-[#0c0e12] flex items-center justify-between text-[10px] text-slate-400 font-mono">
+          <div className="p-3 border-t border-surface-border bg-[#0c0e12] flex items-center justify-between text-[10px] text-slate-400 font-mono">
             <span className="flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
               SYS_ONLINE
@@ -380,9 +386,9 @@ export function Sidebar({
           <div className="fixed inset-0 bg-black/80 transition-opacity" onClick={onClose} />
 
           {/* Slide-out Panel */}
-          <div className="relative w-72 max-w-[85vw] bg-[#0f1219] border-r border-[#222834] flex flex-col h-full z-50 animate-in slide-in-from-left duration-200">
+          <div className="relative w-72 max-w-[85vw] bg-[#0f1219] border-r border-surface-border flex flex-col h-full z-50 animate-in slide-in-from-left duration-200">
             {/* Mobile Header */}
-            <div className="h-14 px-4 border-b border-[#222834] flex items-center justify-between shrink-0 bg-[#121620]">
+            <div className="h-14 px-4 border-b border-surface-border flex items-center justify-between shrink-0 bg-[#121620]">
               <div className="flex items-center gap-2">
                 <Truck className="w-4 h-4 text-amber-400" />
                 <span className="text-xs font-bold text-white uppercase tracking-wider font-mono">
@@ -393,7 +399,7 @@ export function Sidebar({
               <button
                 onClick={onClose}
                 aria-label="Close navigation"
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center text-slate-400 hover:text-white transition-colors cursor-pointer"
+                className="min-w-11 min-h-11 flex items-center justify-center text-slate-400 hover:text-white transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -405,7 +411,7 @@ export function Sidebar({
 
 
             {/* Mobile Drawer Footer */}
-            <div className="p-3 border-t border-[#222834] bg-[#0c0e12] flex items-center justify-between text-[10px] text-slate-400 font-mono shrink-0">
+            <div className="p-3 border-t border-surface-border bg-[#0c0e12] flex items-center justify-between text-[10px] text-slate-400 font-mono shrink-0">
               <span>HUB: {selectedBranch?.code || 'ALL'}</span>
               <span className="text-emerald-400 font-bold">READY</span>
             </div>

@@ -1,4 +1,4 @@
-// tests/verify-system.js
+﻿// tests/verify-system.js
 // Comprehensive automated test suite validating all 15 phases, security, branch isolation, and transactions
 const assert = require('node:assert');
 const os = require('node:os');

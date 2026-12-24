@@ -23,6 +23,42 @@ router.post('/quote', async (req, res) => {
     }
 });
 
+// POST /api/v1/shipments/counter/quote - Live volumetric rating quote for counter intake
+router.post('/counter/quote', authenticateToken, async (req, res) => {
+    try {
+        const counterBookingService = require('../services/counterBookingService.js');
+        const quote = await counterBookingService.calculateCounterQuote(req.body);
+        res.json({ success: true, quote });
+    } catch (err) {
+        console.error('Counter quote error:', err);
+        res.status(err.statusCode || 400).json({ error: err.message });
+    }
+});
+
+// POST /api/v1/shipments/counter/book - Complete atomic parcel intake booking, payment & waybill
+router.post('/counter/book', authenticateToken, (req, res, next) => {
+    if (req.user.roleName !== 'SUPER_ADMIN' && !req.user.permissions?.includes('shipments:create')) {
+        return res.status(403).json({ error: 'Permission denied: shipments:create required' });
+    }
+    next();
+}, async (req, res) => {
+    try {
+        const counterBookingService = require('../services/counterBookingService.js');
+        const result = await counterBookingService.bookCounterShipment(req.body, req.user);
+        res.status(201).json({
+            success: true,
+            shipment: result,
+            waybill: result.waybill
+        });
+    } catch (err) {
+        console.error('Counter booking error:', err);
+        res.status(err.statusCode || 400).json({
+            error: err.message,
+            code: err.code || 'COUNTER_BOOKING_FAILED'
+        });
+    }
+});
+
 // POST /api/v1/shipments - Create a new parcel shipment booking
 router.post('/', authenticateToken, (req, res, next) => {
     // Check permission

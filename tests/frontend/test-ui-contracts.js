@@ -72,7 +72,7 @@ const inboundReceiving = fs.readFileSync(path.join(clientSrc, 'components/hub/In
 const e2eAcceptanceRoute = fs.readFileSync(path.resolve(__dirname, '../../server/routes/e2eAcceptance.js'), 'utf8');
 const shipmentsView = fs.readFileSync(path.join(clientSrc, 'views/ShipmentsView.jsx'), 'utf8');
 const multiLegJourney = fs.readFileSync(path.join(clientSrc, 'components/shipments/MultiLegJourney.jsx'), 'utf8');
-const parcelCounterBooking = fs.readFileSync(path.join(clientSrc, 'components/pos/ParcelCounterBooking.jsx'), 'utf8');
+const parcelCounterBooking = fs.readFileSync(path.join(clientSrc, 'components/shipments/ParcelBookingModal.jsx'), 'utf8');
 const displayText = fs.readFileSync(path.join(clientSrc, 'services/displayText.js'), 'utf8');
 
 // Test 1: Route-level code-splitting & lazy chunk loading
@@ -135,6 +135,12 @@ runTest('Headquarters are excluded from operational hubs but remain available to
     assert.ok(initialSetupModal.includes("setStep(Array.isArray(existingHubs) && existingHubs.length > 0 ? 3 : 2)"), 'Organization setup must reuse existing hubs instead of creating duplicates');
     assert.ok(initialSetupModal.includes("code: 'NBO-01'"), 'First setup hub must not use an HQ branch identifier');
     assert.ok(initialSetupModal.includes('Set up your first parcel hub'), 'Setup must describe a parcel hub, not an operational HQ');
+});
+
+runTest('Retained security-test branches are hidden from the branch directory', () => {
+    assert.ok(branchesView.includes("branch.name === 'Legit Request with CSRF Token' && /^CSRF_\\d{4}$/.test(branch.code)"), 'CSRF fixture must be identified by its exact name and generated code');
+    assert.ok(branchesView.includes("branch.name === 'API Client Hub' && /^BEAR_\\d{4}$/.test(branch.code)"), 'Bearer fixture must be identified by its exact name and generated code');
+    assert.ok(branchesView.includes('branchesData.filter((branch) => !isLegacySecurityFixture(branch))'), 'Legacy security fixtures must be excluded before metrics and cards are computed');
 });
 
 runTest('Mandatory password changes suppress blocked background requests', () => {

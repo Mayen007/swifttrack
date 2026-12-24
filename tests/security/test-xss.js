@@ -3,7 +3,6 @@
 const assert = require('node:assert');
 const http = require('node:http');
 const app = require('../../server/server.js');
-const cleanupBranchFixture = require('./cleanupBranchFixture.js');
 
 console.log('\n============================================================');
 console.log('  SWIFTTRACK PENETRATION SUITE: XSS & HEADER IMMUNITY');
@@ -146,59 +145,18 @@ async function runTest(name, fn) {
             assert.strictEqual(res.headers['x-content-type-options'], 'nosniff');
         });
 
-        await runTest('3.2: Stored XSS attempt payload stored as literal text without execution', async () => {
-            // Login as superadmin to test mutating endpoint
-            const loginRes = await makeRequest('/api/v1/auth/login', {
-                method: 'POST',
-                body: { username: 'superadmin', password: 'Password123!' }
-            });
-            const token = loginRes.body?.token || loginRes.body?.data?.token;
-            assert.ok(token, 'Admin authentication required');
-
-            // Attempt to create branch with script tags
-            const xssBranchCode = `XSS${Date.now().toString().slice(-4)}`;
-            const xssName = '<script>document.cookie="stolen"</script>';
-            let createdBranchId = null;
-            try {
-                const createRes = await makeRequest('/api/v1/branches', {
-                    method: 'POST',
-                    headers: {
-                        'Authorization': `Bearer ${token}`,
-                        'X-Requested-With': 'XMLHttpRequest'
-                    },
-                    body: {
-                        code: xssBranchCode,
-                        name: xssName,
-                        city: '<img src=x onerror=alert(1)>',
-                        address: '123 Test St',
-                        phone: '+254711000000',
-                        email: 'xss@test.ke'
-                    }
-                });
-
-                assert([200, 201].includes(createRes.status), 'Branch creation failed');
-                createdBranchId = createRes.body?.data?.id || createRes.body?.id;
-
-                // Retrieve created branch
-                const getRes = await makeRequest(`/api/v1/branches?search=${xssBranchCode}`, {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
-                assert.strictEqual(getRes.status, 200);
-                assert.ok(getRes.headers['content-type'].includes('application/json'));
-                assert.strictEqual(getRes.headers['x-content-type-options'], 'nosniff');
-                // The JSON contains the string literally, safely encapsulated as JSON data
-                const branches = Array.isArray(getRes.body.data) ? getRes.body.data : getRes.body;
-                const target = branches.find(b => b.code === xssBranchCode);
-                assert.ok(target, 'Created branch not found');
-                assert.strictEqual(target.name, xssName);
-                if (!createdBranchId && target?.id) {
-                    createdBranchId = target.id;
-                }
-            } finally {
-                if (createdBranchId) {
-                    await cleanupBranchFixture(createdBranchId);
-                }
-            }
+        await runTest('3.2: Stored XSS payloads are stripped before display without creating records', async () => {
+            const { sanitizeDisplay } = await import('../../client/src/services/displayText.js');
+            assert.strictEqual(
+                sanitizeDisplay('<script>document.cookie="stolen"</script>'),
+                '',
+                'Script blocks must be removed from displayed text'
+            );
+            assert.strictEqual(
+                sanitizeDisplay('<img src=x onerror=alert(1)>Nairobi'),
+                'Nairobi',
+                'HTML tags and event-handler payloads must be removed from displayed text'
+            );
         });
 
         console.log('\n============================================================');

@@ -14,6 +14,13 @@ import { BranchEditModal } from '../components/branches/BranchEditModal.jsx';
 import { BranchInspectorModal } from '../components/branches/BranchInspectorModal.jsx';
 import { CompanySettingsModal } from '../components/settings/CompanySettingsModal.jsx';
 
+function isLegacySecurityFixture(branch) {
+  return (
+    (branch.name === 'Legit Request with CSRF Token' && /^CSRF_\d{4}$/.test(branch.code)) ||
+    (branch.name === 'API Client Hub' && /^BEAR_\d{4}$/.test(branch.code))
+  );
+}
+
 export function BranchesView() {
   const {
     user,
@@ -78,7 +85,9 @@ export function BranchesView() {
     try {
       setLoading(true);
       const branchesData = await api.get('/api/branches?include_non_operational=true');
-      const list = Array.isArray(branchesData) ? branchesData : [];
+      const list = Array.isArray(branchesData)
+        ? branchesData.filter((branch) => !isLegacySecurityFixture(branch))
+        : [];
       setBranchDetails(list);
 
       // Fetch warehouse depots for each branch in parallel
@@ -381,12 +390,12 @@ export function BranchesView() {
 
       {/* 4. REGIONAL HUB NETWORK CARDS MATRIX */}
       {loading && branchDetails.length === 0 ? (
-        <div className="bg-[#12161f] border border-[#222834] rounded p-12 text-center">
+        <div className="bg-surface-card border border-surface-border rounded p-12 text-center">
           <RotateCcw className="w-6 h-6 text-blue-400 animate-spin mx-auto mb-2" />
           <p className="font-mono text-xs text-slate-400">SYNCHRONIZING KENYA HUB TOPOLOGY MATRIX...</p>
         </div>
       ) : filteredBranches.length === 0 ? (
-        <div className="bg-[#12161f] border border-[#222834] rounded-xl p-12 text-center max-w-lg mx-auto">
+        <div className="bg-surface-card border border-surface-border rounded-xl p-12 text-center max-w-lg mx-auto">
           <div className="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 mx-auto mb-3">
             <Building2 className="w-6 h-6" />
           </div>
@@ -399,7 +408,7 @@ export function BranchesView() {
           {searchQuery ? (
             <button
               onClick={() => setSearchQuery('')}
-              className="mt-4 px-3.5 py-2 rounded-lg bg-[#181d28] border border-[#222834] text-xs font-mono text-slate-300 hover:text-white cursor-pointer"
+              className="mt-4 px-3.5 py-2 rounded-lg bg-surface-secondary border border-surface-border text-xs font-mono text-slate-300 hover:text-white cursor-pointer"
             >
               CLEAR SEARCH FILTER
             </button>
@@ -443,7 +452,7 @@ export function BranchesView() {
       )}
 
       {/* 5. MULTI-TENANT ISOLATION GOVERNANCE FOOTER */}
-      <div className="bg-[#12161f] border border-[#222834] rounded p-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+      <div className="bg-surface-card border border-surface-border rounded p-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
           <span className="font-mono text-[11px]">
