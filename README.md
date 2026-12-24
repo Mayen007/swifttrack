@@ -10,11 +10,17 @@
 ![CI/CD](https://img.shields.io/badge/CI%2FCD-GitHub_Actions_Passing-2088FF?style=flat-square&logo=githubactions&logoColor=white)
 ![Test Suites](https://img.shields.io/badge/Verification-46_Scheduled_Suites-10B981?style=flat-square)
 ![Design System](https://img.shields.io/badge/Aesthetics-Dieter_Rams_Functionalism-0c0e12?style=flat-square)
-![WCAG](https://img.shields.io/badge/Accessibility-WCAG_AAA-10B981?style=flat-square)
+![Accessibility audit](https://img.shields.io/badge/Accessibility-Audit_in_progress-F59E0B?style=flat-square)
 
 An enterprise-grade, high-throughput parcel transportation, multi-leg corridor linehaul, fleet telemetry, last-mile courier fulfillment, and Cash-on-Delivery (COD) reconciliation platform. 
 
 SwiftTrack connects physical regional hubs (**Nairobi parcel hub `NBO987`**, **Mombasa Port & Coastal Terminal `MSA-01`**, **Kisumu Lake Basin Depot `KSM-01`**, and **Nakuru Transit Depot `NAK1`**) with strict multi-branch data isolation, multi-piece parcel rating, lock-and-load manifest invariants, driver mobile POD with 6-digit OTP delivery confirmation, transactional outbox notifications, real-time control tower telemetry, and statutory KRA fiscal compliance. Headquarters (`NRB-HQ`) remains an administrative location and is excluded from operational hub selectors.
+
+## Accessibility status
+
+The project does not claim WCAG conformance. The credential sign-in and password-recovery request/reset states were scanned with axe-core 4.10.3 against WCAG 2.0, 2.1, and 2.2 A/AA plus axe best-practice rules, in dark and light themes. After correcting the issues found, these scanned states had zero automated violations. Manual checks confirmed keyboard access to the skip link and visible focus, scrolling/reflow at a 320 x 568 CSS-pixel viewport, and reduced-motion behavior.
+
+This was a focused check, not a full application audit: the 2FA challenge, authenticated operational screens, and assistive-technology testing were not covered. The badge remains “audit in progress”; do not interpret these results as WCAG certification.
 
 ---
 
@@ -494,7 +500,7 @@ swifttrack/
 ├── client/                          # React 18 + Vite frontend SPA
 │   ├── src/
 │   │   ├── components/              # UI instruments (Sidebar, Navbar, StatCards, Telemetry)
-│   │   ├── context/                 # AuthContext, ThemeContext (WCAG AAA dark/light modes)
+│   │   ├── context/                 # AuthContext, ThemeContext (dark/light themes)
 │   │   ├── services/                # Unified API client & sound engine chimes
 │   │   ├── views/                   # Operational screens (Control Tower, Multi-Leg, POS, POD)
 │   │   ├── App.jsx                  # Root view router & role authorization barrier

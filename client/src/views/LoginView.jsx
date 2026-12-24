@@ -203,7 +203,13 @@ export function LoginView() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#0b0f19] text-slate-100 flex flex-col justify-between selection:bg-amber-500 selection:text-black">
+    <div className="min-h-screen max-h-screen overflow-y-auto bg-[#0b0f19] text-slate-100 flex flex-col justify-between selection:bg-amber-500 selection:text-black">
+      <a
+        href="#login-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-amber-400 focus:px-4 focus:py-2 focus:text-slate-950"
+      >
+        Skip to sign in
+      </a>
       <header className="h-14 border-b border-[#1b2230] px-4 sm:px-8 flex items-center justify-between bg-[#0e1320]/80 backdrop-blur-md">
         <div className="flex items-center gap-2.5">
           <div className="w-7 h-7 rounded bg-[#161c28] border border-[#273347] flex items-center justify-center text-amber-400 font-mono font-bold text-xs">
@@ -227,7 +233,7 @@ export function LoginView() {
         </div>
       </header>
 
-      <main className="flex-1 flex items-center justify-center p-4 sm:p-6 my-auto">
+      <main id="login-main" tabIndex={-1} className="flex-1 flex items-center justify-center p-4 sm:p-6 my-auto">
         <div className="w-full max-w-md space-y-6">
           <div className="bg-[#111622] border border-[#202738] rounded-2xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
             <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-amber-500 via-blue-500 to-emerald-500 opacity-80" />
@@ -294,7 +300,7 @@ export function LoginView() {
             )}
 
             {forgotSuccessMsg && (
-              <div className="mb-5 p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-start gap-2.5 text-xs text-emerald-300">
+              <div role="status" className="mb-5 p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-start gap-2.5 text-xs text-emerald-300">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                 <div className="flex-1 leading-normal font-medium">{forgotSuccessMsg}</div>
               </div>
@@ -302,6 +308,7 @@ export function LoginView() {
 
             {error && (
               <div
+                role="alert"
                 className={`mb-5 p-3 rounded-lg flex items-start gap-2.5 text-xs ${
                   isLocked
                     ? 'bg-amber-500/10 border border-amber-500/40 text-amber-300'
@@ -397,7 +404,7 @@ export function LoginView() {
               <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
               <div className="text-left">
                 <div className="text-[10px] font-bold font-mono text-slate-300">KRA eTIMS Validated</div>
-                <div className="text-[8px] font-mono text-slate-500">Automated Tax Compliant</div>
+                <div className="text-[8px] font-mono text-slate-400">Automated Tax Compliant</div>
               </div>
             </div>
 
@@ -405,7 +412,7 @@ export function LoginView() {
               <Building2 className="w-4 h-4 text-amber-400 shrink-0" />
               <div className="text-left">
                 <div className="text-[10px] font-bold font-mono text-slate-300">Multi-Hub Network</div>
-                <div className="text-[8px] font-mono text-slate-500">Regional Distribution</div>
+                <div className="text-[8px] font-mono text-slate-400">Regional Distribution</div>
               </div>
             </div>
           </div>

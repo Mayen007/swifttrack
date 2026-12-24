@@ -28,7 +28,7 @@ export function LoginForm2FA({
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="space-y-1.5">
-        <label className="block text-[11px] font-mono font-medium text-slate-300 uppercase tracking-wider">
+        <label htmlFor="two-factor-code" className="block text-[11px] font-mono font-medium text-slate-300 uppercase tracking-wider">
           6-Digit TOTP / 8-Character Recovery Code
         </label>
         <div className="relative">
@@ -36,6 +36,8 @@ export function LoginForm2FA({
             <Smartphone className="w-4 h-4 text-blue-400" />
           </div>
           <input
+            id="two-factor-code"
+            name="twoFactorCode"
             type="text"
             required
             autoFocus

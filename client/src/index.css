@@ -180,7 +180,7 @@ dialog::backdrop {
 }
 
 /* ==========================================================================
-   DIETER RAMS FUNCTIONALIST LIGHT MODE THEME OVERRIDES (HIGH CONTRAST WCAG AAA)
+   DIETER RAMS FUNCTIONALIST LIGHT MODE THEME OVERRIDES
    "Less, but better" — Matte porcelain canvas (#f8fafc), crisp white cards (#ffffff),
    framing shell chrome (header & sidebar in pure white with hairline slate dividers),
    clean hairline dividers (#cbd5e1), elimination of cloudy translucent smudges,
@@ -732,7 +732,7 @@ dialog::backdrop {
   color: #0f172a !important;
 }
 
-/* 8. Ultra High-Legibility Typography Scale (WCAG AAA Compliant) */
+/* 8. High-legibility typography scale */
 [data-theme="light"] .text-white,
 [data-theme="light"] .text-slate-900,
 [data-theme="light"] .text-gray-900,
@@ -1043,7 +1043,7 @@ dialog::backdrop {
 }
 
 /* 10. Telemetry Signal Accents (Deep, High-Contrast Saturated Hues for Light Mode) */
-/* Amber & Yellow / Warning -> Deep Rich Amber (#92400e - 7.6:1 WCAG AAA Contrast) */
+/* Amber & Yellow / Warning -> Deep Rich Amber */
 [data-theme="light"] .text-amber-100,
 [data-theme="light"] .text-amber-200,
 [data-theme="light"] .text-amber-300,
@@ -1093,7 +1093,7 @@ dialog::backdrop {
   font-weight: 600;
 }
 
-/* Emerald & Green / Success -> Deep Forest Green (#065f46 - 7.2:1 WCAG AAA Contrast) */
+/* Emerald & Green / Success -> Deep Forest Green */
 [data-theme="light"] .text-emerald-100,
 [data-theme="light"] .text-emerald-200,
 [data-theme="light"] .text-emerald-300,
@@ -1121,7 +1121,7 @@ dialog::backdrop {
   font-weight: 600;
 }
 
-/* Rose & Red / Critical -> Deep Vivid Crimson (#9f1239 - 7.4:1 WCAG AAA Contrast) */
+/* Rose & Red / Critical -> Deep Vivid Crimson */
 [data-theme="light"] .text-rose-100,
 [data-theme="light"] .text-rose-200,
 [data-theme="light"] .text-rose-300,
@@ -1151,7 +1151,7 @@ dialog::backdrop {
   font-weight: 600;
 }
 
-/* Blue / Info -> Deep Royal Blue (#1e40af - 8.5:1 WCAG AAA Contrast) */
+/* Blue / Info -> Deep Royal Blue */
 [data-theme="light"] .text-blue-100,
 [data-theme="light"] .text-blue-200,
 [data-theme="light"] .text-blue-300,
@@ -1167,7 +1167,7 @@ dialog::backdrop {
   font-weight: 600;
 }
 
-/* Cyan, Sky & Teal / Couriers & Routing -> Deep Ocean Cyan (#155e75 - 7.1:1 WCAG AAA Contrast) */
+/* Cyan, Sky & Teal / Couriers & Routing -> Deep Ocean Cyan */
 [data-theme="light"] .text-cyan-100,
 [data-theme="light"] .text-cyan-200,
 [data-theme="light"] .text-cyan-300,
@@ -1205,7 +1205,7 @@ dialog::backdrop {
   font-weight: 600;
 }
 
-/* Indigo / Operations -> Deep Indigo (#4338ca - 7.0:1 WCAG AAA Contrast) */
+/* Indigo / Operations -> Deep Indigo */
 [data-theme="light"] .text-indigo-100,
 [data-theme="light"] .text-indigo-200,
 [data-theme="light"] .text-indigo-300,
@@ -1221,7 +1221,7 @@ dialog::backdrop {
   font-weight: 600;
 }
 
-/* Purple & Violet / Freight -> Deep Imperial Purple (#6b21a8 - 7.3:1 WCAG AAA Contrast) */
+/* Purple & Violet / Freight -> Deep Imperial Purple */
 [data-theme="light"] .text-purple-100,
 [data-theme="light"] .text-purple-200,
 [data-theme="light"] .text-purple-300,
@@ -1247,7 +1247,7 @@ dialog::backdrop {
   font-weight: 600;
 }
 
-/* 11A. High-Contrast Translucent Badge & Pill Enhancements (WCAG AAA Light Mode) */
+/* 11A. High-contrast translucent badge & pill enhancements (light mode) */
 /* Amber / Yellow / Warning Badges */
 [data-theme="light"] .bg-amber-500\/10,
 [data-theme="light"] .bg-amber-500\/15,
@@ -2028,7 +2028,7 @@ dialog::backdrop {
   background: #94a3b8;
 }
 
-/* 17. Toast & Floating Notification Capsules (WCAG AAA High Contrast) */
+/* 17. Toast & floating notification capsules (high contrast) */
 [data-theme="light"] .toast-capsule,
 .light .toast-capsule {
   background-color: #ffffff !important;

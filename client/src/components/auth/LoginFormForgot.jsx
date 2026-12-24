@@ -28,7 +28,7 @@ export function LoginFormForgot({
       {forgotStep === 'REQUEST' && (
         <form onSubmit={onRequest} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="block text-[11px] font-mono font-medium text-slate-300 uppercase tracking-wider">
+            <label htmlFor="recovery-identifier" className="block text-[11px] font-mono font-medium text-slate-300 uppercase tracking-wider">
               Operator Username or Work Email
             </label>
             <div className="relative">
@@ -36,6 +36,8 @@ export function LoginFormForgot({
                 <User className="w-4 h-4" />
               </div>
               <input
+                id="recovery-identifier"
+                name="recoveryIdentifier"
                 type="text"
                 required
                 value={forgotIdentifier}
@@ -113,10 +115,12 @@ export function LoginFormForgot({
           )}
 
           <div className="space-y-1">
-            <label className="block text-[11px] font-mono font-medium text-slate-300 uppercase tracking-wider">
+            <label htmlFor="recovery-token" className="block text-[11px] font-mono font-medium text-slate-300 uppercase tracking-wider">
               32-Character Recovery Token
             </label>
             <input
+              id="recovery-token"
+              name="recoveryToken"
               type="text"
               required
               value={forgotToken}
@@ -127,11 +131,13 @@ export function LoginFormForgot({
           </div>
 
           <div className="space-y-1">
-            <label className="block text-[11px] font-mono font-medium text-slate-300 uppercase tracking-wider">
+            <label htmlFor="recovery-new-password" className="block text-[11px] font-mono font-medium text-slate-300 uppercase tracking-wider">
               New Security Password
             </label>
             <div className="relative">
               <input
+                id="recovery-new-password"
+                name="newPassword"
                 type={showForgotNewPassword ? 'text' : 'password'}
                 required
                 value={forgotNewPassword}
@@ -143,6 +149,7 @@ export function LoginFormForgot({
                 type="button"
                 onClick={() => setShowForgotNewPassword(!showForgotNewPassword)}
                 className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-200 cursor-pointer"
+                aria-label={showForgotNewPassword ? 'Hide new password' : 'Show new password'}
               >
                 {showForgotNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -150,10 +157,12 @@ export function LoginFormForgot({
           </div>
 
           <div className="space-y-1">
-            <label className="block text-[11px] font-mono font-medium text-slate-300 uppercase tracking-wider">
+            <label htmlFor="recovery-confirm-password" className="block text-[11px] font-mono font-medium text-slate-300 uppercase tracking-wider">
               Confirm New Password
             </label>
             <input
+              id="recovery-confirm-password"
+              name="confirmPassword"
               type="password"
               required
               value={forgotConfirmPassword}
@@ -171,7 +180,7 @@ export function LoginFormForgot({
               {passwordRules.map((rule, idx) => {
                 const met = rule.test(forgotNewPassword);
                 return (
-                  <div key={idx} className={`flex items-center gap-1.5 ${met ? 'text-emerald-400' : 'text-slate-500'}`}>
+                  <div key={idx} className={`flex items-center gap-1.5 ${met ? 'text-emerald-400' : 'text-slate-400'}`}>
                     <span className={`w-1.5 h-1.5 rounded-full ${met ? 'bg-emerald-400' : 'bg-slate-600'}`} />
                     <span>{rule.label}</span>
                   </div>

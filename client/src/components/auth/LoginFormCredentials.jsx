@@ -18,7 +18,7 @@ export function LoginFormCredentials({
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="space-y-1.5">
-        <label className="block text-[11px] font-mono font-medium text-slate-300 uppercase tracking-wider">
+        <label htmlFor="operator-username" className="block text-[11px] font-mono font-medium text-slate-300 uppercase tracking-wider">
           Operator Username / ID
         </label>
         <div className="relative">
@@ -26,6 +26,8 @@ export function LoginFormCredentials({
             <User className="w-4 h-4" />
           </div>
           <input
+            id="operator-username"
+            name="username"
             type="text"
             required
             value={username}
@@ -39,7 +41,7 @@ export function LoginFormCredentials({
 
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
-          <label className="block text-[11px] font-mono font-medium text-slate-300 uppercase tracking-wider">
+          <label htmlFor="operator-password" className="block text-[11px] font-mono font-medium text-slate-300 uppercase tracking-wider">
             Security Password
           </label>
           <button
@@ -55,6 +57,8 @@ export function LoginFormCredentials({
             <Lock className="w-4 h-4" />
           </div>
           <input
+            id="operator-password"
+            name="password"
             type={showPassword ? 'text' : 'password'}
             required
             value={password}
@@ -77,6 +81,7 @@ export function LoginFormCredentials({
       <div className="flex items-center justify-between text-xs pt-1">
         <label className="flex items-center gap-2 cursor-pointer select-none text-slate-400 hover:text-slate-300">
           <input
+            name="rememberMe"
             type="checkbox"
             checked={rememberMe}
             onChange={(e) => setRememberMe(e.target.checked)}
@@ -84,7 +89,7 @@ export function LoginFormCredentials({
           />
           <span className="text-[11px] font-mono">Remember operator identity</span>
         </label>
-        <span className="text-[11px] font-mono text-slate-500 flex items-center gap-1">
+        <span className="text-[11px] font-mono text-slate-400 flex items-center gap-1">
           <KeyRound className="w-3 h-3" />
           <span>JWT Rotation</span>
         </span>

@@ -478,6 +478,12 @@ function MainApp() {
 
   return (
     <div className="h-screen w-screen bg-[#0c0e12] text-slate-200 flex flex-col overflow-hidden selection:bg-amber-500/30 selection:text-amber-200">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-amber-400 focus:px-4 focus:py-2 focus:text-slate-950"
+      >
+        Skip to main content
+      </a>
       {/* Top Navigation Bar */}
       <Navbar
         onToggleNotifications={() => setNotificationsOpen(!notificationsOpen)}
@@ -501,6 +507,8 @@ function MainApp() {
         />
 
         <main
+          id="main-content"
+          tabIndex={-1}
           ref={mainScrollRef}
           className="flex-1 overflow-y-auto p-3 sm:p-4 lg:p-5 scrollbar-gutter-stable"
         >
