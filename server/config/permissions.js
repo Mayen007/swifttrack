@@ -18,12 +18,10 @@ const SCOPES = {
 
 const AUTHORIZATION_MATRIX = {
     SUPER_ADMIN: {
-        pos: {
-            create: SCOPES.GLOBAL,
+        refund: {
             view: SCOPES.GLOBAL,
-            hold: SCOPES.GLOBAL,
-            refund_request: SCOPES.GLOBAL,
-            refund_approve: SCOPES.GLOBAL
+            request: SCOPES.GLOBAL,
+            approve: SCOPES.GLOBAL
         },
         inventory: {
             view: SCOPES.GLOBAL,
@@ -126,12 +124,10 @@ const AUTHORIZATION_MATRIX = {
     },
 
     BRANCH_MANAGER: {
-        pos: {
-            create: SCOPES.OWN_BRANCH,
+        refund: {
             view: SCOPES.OWN_BRANCH,
-            hold: SCOPES.OWN_BRANCH,
-            refund_request: SCOPES.OWN_BRANCH,
-            refund_approve: SCOPES.OWN_BRANCH
+            request: SCOPES.OWN_BRANCH,
+            approve: SCOPES.OWN_BRANCH
         },
         inventory: {
             view: SCOPES.OWN_BRANCH,
@@ -234,12 +230,10 @@ const AUTHORIZATION_MATRIX = {
     },
 
     DISPATCHER: {
-        pos: {
-            create: SCOPES.DENIED,
+        refund: {
             view: SCOPES.DENIED,
-            hold: SCOPES.DENIED,
-            refund_request: SCOPES.DENIED,
-            refund_approve: SCOPES.DENIED
+            request: SCOPES.DENIED,
+            approve: SCOPES.DENIED
         },
         inventory: {
             view: SCOPES.OWN_BRANCH,
@@ -338,12 +332,10 @@ const AUTHORIZATION_MATRIX = {
     },
 
     CASHIER: {
-        pos: {
-            create: SCOPES.OWN_BRANCH,
+        refund: {
             view: SCOPES.OWN_BRANCH,
-            hold: SCOPES.OWN_BRANCH,
-            refund_request: SCOPES.OWN_BRANCH,
-            refund_approve: SCOPES.DENIED
+            request: SCOPES.OWN_BRANCH,
+            approve: SCOPES.DENIED
         },
         inventory: {
             view: SCOPES.OWN_BRANCH,
@@ -442,12 +434,10 @@ const AUTHORIZATION_MATRIX = {
     },
 
     DRIVER: {
-        pos: {
-            create: SCOPES.DENIED,
+        refund: {
             view: SCOPES.DENIED,
-            hold: SCOPES.DENIED,
-            refund_request: SCOPES.DENIED,
-            refund_approve: SCOPES.DENIED
+            request: SCOPES.DENIED,
+            approve: SCOPES.DENIED
         },
         inventory: {
             view: SCOPES.DENIED,

@@ -147,7 +147,7 @@ export function BranchEditModal({
                   NODE OPERATIONAL STATUS
                 </span>
                 <span className="text-[10px] text-slate-400">
-                  Inactive nodes cannot accept fresh POS orders or courier dispatches
+                  Inactive nodes cannot accept fresh parcels or courier dispatches
                 </span>
               </div>
               <select

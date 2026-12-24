@@ -85,9 +85,6 @@ jobs:
       - name: Run Inventory & Warehousing Domain Suites
         run: npm run test:inventory
 
-      - name: Run Point of Sale & Counter Booking Suites
-        run: npm run test:pos
-
       - name: Run Orders State Machine & Allocation Suites
         run: npm run test:orders
 

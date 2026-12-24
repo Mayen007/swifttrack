@@ -45,7 +45,7 @@ export function BranchCreateModal({
           <div className="p-2.5 rounded bg-blue-500/10 border border-blue-500/20 text-blue-300 text-xs flex items-start gap-2">
             <Server className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
             <div className="text-[11px] leading-relaxed">
-              <span className="font-bold font-mono">AUTOMATIC PROVISIONING:</span> Provisioning a new hub will instantly register its default storage depot <span className="font-mono text-white">W-[CODE]-01</span> and initialize branch tenant isolation for inventory, POS, and staff.
+              <span className="font-bold font-mono">AUTOMATIC PROVISIONING:</span> Provisioning a new hub will instantly register its default storage depot <span className="font-mono text-white">W-[CODE]-01</span> and initialize branch tenant isolation for inventory, parcels, and staff.
             </div>
           </div>
 

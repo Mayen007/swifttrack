@@ -134,7 +134,7 @@ To execute a disaster recovery drill:
 
 ## 5. Asynchronous Worker & Outbox Management
 
-The background worker ([server/workers/notificationWorker.js](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/workers/notificationWorker.js)) continuously drains the `notification_outbox` table.
+The background worker ([server/workers/notificationWorker.js](../server/workers/notificationWorker.js)) continuously drains the `notification_outbox` table.
 
 ### 5.1 Inspect Outbox Queue Depth
 ```sql

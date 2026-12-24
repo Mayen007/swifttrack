@@ -432,8 +432,8 @@ function migrateCustomerSchema() {
 }
 
 /**
- * Non-destructive runtime migration for Phase 5: 5.1 POS Shifts & Cash Drawer Control
- * Adds shift_id to sales if missing, and ensures pos_shifts and cash_drawer_movements exist.
+ * Non-destructive runtime migration for cash drawer control
+ * Ensures cash drawer movement records exist.
  */
 function migratePosShiftSchema() {
     try {
@@ -1881,8 +1881,8 @@ function migrateLastMileSchema() {
 }
 
 /**
- * Non-destructive runtime migration for Stage 6: Reposition the POS
- * Links payments to shipments and seeds counter booking permissions
+ * Non-destructive runtime migration for counter parcel booking
+ * Links payments to shipments and seeds waybill permissions
  */
 function migratePosCounterBookingSchema() {
     try {
@@ -1906,8 +1906,6 @@ function migratePosCounterBookingSchema() {
 
         // 4. Seed Stage 6 Permissions
         const counterPerms = [
-            { code: 'pos:counter:book', module: 'POS', description: 'Book and accept parcel shipments at counter' },
-            { code: 'pos:counter:quote', module: 'POS', description: 'Calculate counter parcel quotes' },
             { code: 'shipments:waybill:view', module: 'Shipments', description: 'Generate and view shipment waybills' }
         ];
 
@@ -1922,7 +1920,7 @@ function migratePosCounterBookingSchema() {
             }
         }
     } catch (err) {
-        console.warn('POS counter booking schema migration notice:', err.message);
+        console.warn('Counter booking schema migration notice:', err.message);
     }
 }
 
@@ -2245,7 +2243,7 @@ try {
                             (1, 'SUPER_ADMIN', 'Super Admin', 'Company-wide complete control over all operations, settings, and branches', 1),
                             (2, 'BRANCH_MANAGER', 'Branch Manager', 'Manages branch inventory, staff, approvals, expenses, and performance', 1),
                             (3, 'DISPATCHER', 'Dispatcher', 'Logistics operations, driver assignment, routing, and delivery tracking', 1),
-                            (4, 'CASHIER', 'Cashier', 'POS terminal operator, fast customer checkout, returns, and payments', 1),
+                            (4, 'CASHIER', 'Cashier', 'Counter parcel intake, waybill booking, and payment processing', 1),
                             (5, 'DRIVER', 'Driver', 'Mobile delivery driver, proof-of-delivery capture, exception reporting', 1);
                     `);
                 }

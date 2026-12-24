@@ -27,7 +27,7 @@ export function BranchHeader({
           Regional Hub Network & Depot Topology
         </h1>
         <p className="text-xs text-slate-400 mt-0.5">
-          Decentralized distribution centers across Kenya with autonomous inventory, POS, and strict branch-level isolation
+          Decentralized distribution centers across Kenya with autonomous inventory, parcel operations, and strict branch-level isolation
         </p>
       </div>
 

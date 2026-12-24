@@ -246,7 +246,7 @@ export function LoginView() {
                   Sign in to SwiftTrack
                 </h1>
                 <p className="text-xs text-slate-400 leading-relaxed">
-                  Enter your terminal operator credentials to access branch inventory, POS checkout, and dispatch telemetry.
+                  Enter your terminal operator credentials to access branch inventory, parcel intake, and dispatch telemetry.
                 </p>
               </div>
             )}

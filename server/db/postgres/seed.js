@@ -53,7 +53,7 @@ async function truncateAllTables(client) {
         'tracking_events', 'scan_events', 'parcels', 'shipment_legs', 'shipments',
         'logistics_pricing_tariffs', 'idempotency_keys',
         'sale_items', 'sales', 'held_sales', 'payment_refunds', 'payment_callbacks', 'payment_intents',
-        'payment_audit_trail', 'payments', 'refund_requests', 'refunds', 'expenses', 'cash_drawer_movements', 'pos_shifts',
+        'payment_audit_trail', 'payments', 'refund_requests', 'refunds', 'expenses', 'cash_drawer_movements',
         'order_status_history', 'order_internal_notes', 'order_items', 'orders',
         'customer_notes', 'customer_addresses', 'customer_product_prices', 'customers',
         'stock_write_offs', 'stocktake_items', 'stocktakes', 'stock_adjustments', 'stock_receipt_items', 'stock_receipts',
@@ -90,13 +90,6 @@ async function truncateAllTables(client) {
  */
 async function seedPermissionsAndMappings(client) {
     const permissions = [
-        { code: 'pos.view', module: 'pos', description: 'View POS counter, products, and held orders' },
-        { code: 'pos.create', module: 'pos', description: 'Process counter sales and checkouts' },
-        { code: 'pos.hold', module: 'pos', description: 'Hold and resume in-progress POS transactions' },
-        { code: 'pos.refund_request', module: 'pos', description: 'Submit refund requests for completed sales' },
-        { code: 'pos.refund_approve', module: 'pos', description: 'Approve or reject customer refund requests' },
-        { code: 'pos:counter:book', module: 'pos', description: 'Counter parcel booking and acceptance' },
-        { code: 'pos:counter:quote', module: 'pos', description: 'Calculate live shipping tariff quotes at counter' },
         { code: 'inventory.view', module: 'inventory', description: 'Inspect stock levels and catalog items' },
         { code: 'inventory.adjust_request', module: 'inventory', description: 'Request stock count adjustments' },
         { code: 'inventory.adjust_approve', module: 'inventory', description: 'Approve or reject inventory adjustments' },
@@ -190,7 +183,7 @@ async function seedPermissionsAndMappings(client) {
     }
 
     // Cashier (Role 4)
-    const cashierPrefixes = ['pos', 'reports.shift_own', 'payments', 'shipments:create', 'shipments:view:own', 'inventory.view', 'cod:collect', 'cod:remit'];
+    const cashierPrefixes = ['reports.shift_own', 'payments', 'shipments:create', 'shipments:view:own', 'inventory.view', 'cod:collect', 'cod:remit'];
     const cashierPerms = permRows.rows.filter(p => cashierPrefixes.some(pref => p.code.startsWith(pref)));
     for (const p of cashierPerms) {
         await client.query(`
@@ -213,7 +206,7 @@ async function seedPermissionsAndMappings(client) {
 }
 
 /**
- * Seeds a complete, coherent logistics and POS enterprise dataset.
+ * Seeds a complete, coherent logistics enterprise dataset.
  */
 async function seedCleanEnterpriseData(pool = null, options = {}) {
     if (process.env.NODE_ENV === 'production' || options.productionOnly === true) {
@@ -239,7 +232,7 @@ async function seedCleanEnterpriseData(pool = null, options = {}) {
                 1, 'SwiftTrack Kenya Logistics Ltd', 'CPR/2021/88921', 'P051234567Z', 16.00, 'KES',
                 '+254 700 123 456', 'info@swifttrack.co.ke', 'Enterprise Road, Industrial Area, Plot 42',
                 'Nairobi', 'Kenya',
-                '*** SWIFTTRACK KENYA LOGISTICS & POS ***\nYour Trusted Cross-Country Supply Partner',
+                '*** SWIFTTRACK KENYA LOGISTICS ***\nYour Trusted Cross-Country Supply Partner',
                 'Thank you for partnering with SwiftTrack Kenya!\neTIMS Certified Tax Invoice\nGoods once sold subject to return policy.',
                 true, '00'
             )
@@ -370,7 +363,7 @@ async function seedCleanEnterpriseData(pool = null, options = {}) {
             { id: 1, name: 'SUPER_ADMIN', display_name: 'Super Administrator', description: 'Complete system-wide unrestricted access across all hubs and functions' },
             { id: 2, name: 'BRANCH_MANAGER', display_name: 'Branch Manager', description: 'Full operational control, approvals, staff & inventory management for assigned hub' },
             { id: 3, name: 'DISPATCHER', display_name: 'Logistics Dispatcher', description: 'Order fulfilment, delivery assignment, linehaul routing, driver tracking' },
-            { id: 4, name: 'CASHIER', display_name: 'POS Cashier', description: 'Counter sales, parcel acceptance, M-Pesa verification and checkout' },
+            { id: 4, name: 'CASHIER', display_name: 'Counter Cashier', description: 'Parcel acceptance, M-Pesa verification, and waybill booking' },
             { id: 5, name: 'DRIVER', display_name: 'Delivery Driver', description: 'Mobile delivery execution, status updates, electronic proof of delivery' }
         ];
 
@@ -982,70 +975,6 @@ async function seedCleanEnterpriseData(pool = null, options = {}) {
             ON CONFLICT (id) DO UPDATE SET status = EXCLUDED.status;
         `);
 
-        // 17. POS Shifts, Orders, Sales & M-Pesa Payments
-        console.log('  -> Seeding POS counter sales and M-Pesa payments...');
-        await client.query(`
-            INSERT INTO pos_shifts (id, branch_id, cashier_user_id, shift_number, opening_cash, status)
-            VALUES 
-                (1, 1, 4, 'SHF-2026-0001', 10000.0, 'OPEN'),
-                (2, 2, 8, 'SHF-2026-0002', 5000.0, 'OPEN')
-            ON CONFLICT (id) DO NOTHING;
-        `);
-
-        const posSales = [
-            { id: 1, br_id: 1, cust_id: 1, cash_id: 4, sub: 900.0, tax: 144.0, total: 1044.0, ref: 'QAB81920L1', meth: 'MPESA' },
-            { id: 2, br_id: 1, cust_id: 2, cash_id: 4, sub: 3200.0, tax: 512.0, total: 3712.0, ref: 'QAB81920L2', meth: 'MPESA' },
-            { id: 3, br_id: 2, cust_id: 1, cash_id: 8, sub: 650.0, tax: 104.0, total: 754.0, ref: 'CASH-0001', meth: 'CASH' },
-            { id: 4, br_id: 2, cust_id: 5, cash_id: 8, sub: 1960.0, tax: 313.6, total: 2273.6, ref: 'QAB81920L4', meth: 'MPESA' }
-        ];
-
-        for (const s of posSales) {
-            await client.query(`
-                INSERT INTO orders (
-                    id, branch_id, order_number, customer_id, cashier_user_id,
-                    order_type, status, subtotal, tax_amount, total_amount, payment_status
-                ) VALUES (
-                    $1, $2, $3, $4, $5,
-                    'POS_WALKIN', 'COMPLETED', $6, $7, $8, 'PAID'
-                )
-                ON CONFLICT (id) DO NOTHING;
-            `, [s.id, s.br_id, `ORD-2026-000${s.id}`, s.cust_id, s.cash_id, s.sub, s.tax, s.total]);
-
-            await client.query(`
-                INSERT INTO order_items (id, order_id, product_id, quantity, unit_price, tax_rate, tax_amount, total_price)
-                VALUES ($1, $1, 1, 10, 90.0, 16.0, 144.0, 1044.0)
-                ON CONFLICT (id) DO NOTHING;
-            `, [s.id]);
-
-            await client.query(`
-                INSERT INTO sales (
-                    id, branch_id, order_id, sale_number, cashier_user_id, customer_id,
-                    subtotal, tax_amount, total_amount, payment_status, shift_id
-                ) VALUES (
-                    $1, $2, $1, $3, $4, $5,
-                    $6, $7, $8, 'PAID', $9
-                )
-                ON CONFLICT (id) DO NOTHING;
-            `, [s.id, s.br_id, `REC-2026-000${s.id}`, s.cash_id, s.cust_id, s.sub, s.tax, s.total, s.br_id === 1 ? 1 : 2]);
-
-            await client.query(`
-                INSERT INTO sale_items (id, sale_id, product_id, quantity, unit_cost, unit_price, tax_amount, total_price)
-                VALUES ($1, $1, 1, 10, 45.0, 90.0, 144.0, 1044.0)
-                ON CONFLICT (id) DO NOTHING;
-            `, [s.id]);
-
-            await client.query(`
-                INSERT INTO payments (
-                    id, branch_id, order_id, sale_id, payment_number,
-                    payment_method, amount, mpesa_receipt_number, status, cashier_user_id
-                ) VALUES (
-                    $1, $2, $1, $1, $3,
-                    $4, $5, $6, 'COMPLETED', $7
-                )
-                ON CONFLICT (id) DO NOTHING;
-            `, [s.id, s.br_id, `PAY-2026-000${s.id}`, s.meth, s.total, s.ref, s.cash_id]);
-        }
-
         // 18. Sequence Resets for All Serial Tables
         console.log('  -> Resetting all PostgreSQL serial sequences to MAX(id) + 1...');
         const serialTables = [
@@ -1071,7 +1000,7 @@ async function seedCleanEnterpriseData(pool = null, options = {}) {
     console.log('  - 8 Fleet Vehicles & 4 Drivers');
     console.log('  - 12 Complete Authentic Shipments across full lifecycle');
     console.log('  - Active Linehaul Transport Runs, Deliveries & POD');
-    console.log('  - Clean POS Orders, Inventory Balances & Tariffs');
+    console.log('  - Clean Logistics Orders, Inventory Balances & Tariffs');
     console.log('============================================================\n');
 }
 
@@ -1108,7 +1037,7 @@ async function seedProductionFoundation(pool = null, options = {}) {
                 1, 'SwiftTrack Kenya Logistics Ltd', 'CPR/2021/88921', 'P051234567Z', 16.00, 'KES',
                 '+254 700 123 456', 'info@swifttrack.co.ke', 'Enterprise Road, Industrial Area, Plot 42',
                 'Nairobi', 'Kenya',
-                '*** SWIFTTRACK KENYA LOGISTICS & POS ***\nYour Trusted Cross-Country Supply Partner',
+                '*** SWIFTTRACK KENYA LOGISTICS ***\nYour Trusted Cross-Country Supply Partner',
                 'Thank you for partnering with SwiftTrack Kenya!\neTIMS Certified Tax Invoice\nGoods once sold subject to return policy.',
                 true, '00'
             )
@@ -1240,7 +1169,7 @@ async function seedProductionFoundation(pool = null, options = {}) {
             { id: 1, name: 'SUPER_ADMIN', display_name: 'Super Administrator', description: 'Complete system-wide unrestricted access across all hubs and functions' },
             { id: 2, name: 'BRANCH_MANAGER', display_name: 'Branch Manager', description: 'Full operational control, approvals, staff & inventory management for assigned hub' },
             { id: 3, name: 'DISPATCHER', display_name: 'Logistics Dispatcher', description: 'Order fulfilment, delivery assignment, linehaul routing, driver tracking' },
-            { id: 4, name: 'CASHIER', display_name: 'POS Cashier', description: 'Counter sales, parcel acceptance, M-Pesa verification and checkout' },
+            { id: 4, name: 'CASHIER', display_name: 'Counter Cashier', description: 'Parcel acceptance, M-Pesa verification, and waybill booking' },
             { id: 5, name: 'DRIVER', display_name: 'Delivery Driver', description: 'Mobile delivery execution, status updates, electronic proof of delivery' }
         ];
 

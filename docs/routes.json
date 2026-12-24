@@ -1338,13 +1338,6 @@
   },
   {
     "method": "POST",
-    "path": "/api/v1/pos/checkout",
-    "sourceFile": "server/routes/pos.js",
-    "sourceLine": 158,
-    "source": "server/routes/pos.js:158"
-  },
-  {
-    "method": "POST",
     "path": "/api/v1/pos/counter/book",
     "sourceFile": "server/routes/pos.js",
     "sourceLine": 883,

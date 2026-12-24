@@ -272,7 +272,7 @@ export function BranchInspectorModal({
           <div className="p-3 rounded bg-[#181d28] border border-[#222834] flex items-start gap-2 text-slate-400 text-[11px]">
             <Lock className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
             <div className="leading-relaxed">
-              <strong className="text-white font-mono">TENANT ISOLATION POLICY:</strong> In accordance with SwiftTrack architectural specifications, all POS orders, local stock balances, and assigned staff are strictly bounded to Hub Node #{hub.id} ({hub.code}). Inter-branch movements require formal dual-control transfer manifests.
+              <strong className="text-white font-mono">TENANT ISOLATION POLICY:</strong> In accordance with SwiftTrack architectural specifications, all parcels, local stock balances, and assigned staff are strictly bounded to Hub Node #{hub.id} ({hub.code}). Inter-branch movements require formal dual-control transfer manifests.
             </div>
           </div>
         </div>

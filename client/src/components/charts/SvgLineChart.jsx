@@ -102,13 +102,6 @@ export function SvgLineChart({
             <div className="text-xs font-bold text-white tracking-tight">
               {formatValue(activePoint.val)} {unit}
             </div>
-            {activePoint.data.posOrders !== undefined && activePoint.data.deliveryOrders !== undefined && (
-              <div className="text-[10px] text-slate-400 border-t border-[#222834] pt-0.5 mt-1 flex gap-2">
-                <span>POS: {activePoint.data.posOrders}</span>
-                <span>•</span>
-                <span>Dispatch: {activePoint.data.deliveryOrders}</span>
-              </div>
-            )}
             {activePoint.data.netSales !== undefined && (
               <div className="text-[10px] text-slate-400 border-t border-[#222834] pt-0.5 mt-1">
                 Net: {formatValue(activePoint.data.netSales)}

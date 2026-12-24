@@ -144,7 +144,7 @@ export function EditUserModal({
                   ACCOUNT ACCESS STATUS
                 </span>
                 <span className="text-[10px] text-slate-400">
-                  Suspended accounts are revoked from login & POS checkout
+                  Suspended accounts are revoked from login and operational access
                 </span>
               </div>
               <select

@@ -228,13 +228,6 @@ router.get(['/', '/docs'], (req, res) => {
         </div>
         <div class="endpoint-card">
             <div class="endpoint-header">
-                <span class="method method-post">POST</span>
-                <span class="path">/api/v1/pos/checkout</span>
-                <span class="desc">Process retail counter sale with KRA 16% VAT and M-Pesa STK push</span>
-            </div>
-        </div>
-        <div class="endpoint-card">
-            <div class="endpoint-header">
                 <span class="method method-get">GET</span>
                 <span class="path">/api/v1/inventory</span>
                 <span class="desc">Branch-scoped multi-warehouse stock balances and low stock alerts</span>

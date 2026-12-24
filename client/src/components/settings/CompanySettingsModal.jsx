@@ -334,7 +334,7 @@ export function CompanySettingsModal({ isOpen, onClose }) {
             <div className="pt-2 border-t border-[#222834]">
               <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider font-mono flex items-center gap-1.5 mb-2.5">
                 <Receipt className="w-3.5 h-3.5 text-purple-400" />
-                POS Receipt & Waybill Print Headers
+                Waybill Print Headers
               </h3>
               <div className="space-y-3">
                 <div>

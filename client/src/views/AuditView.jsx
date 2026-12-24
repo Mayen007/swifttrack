@@ -169,7 +169,6 @@ export function AuditView() {
   // Helper for Action Badge Styling
   const getActionBadgeStyle = (action) => {
     switch (action) {
-      case 'POS_SALE':
       case 'COMPLETE_DELIVERY_POD':
         return 'bg-emerald-950/80 text-emerald-300 border-emerald-800/60';
       case 'APPROVE_REFUND':

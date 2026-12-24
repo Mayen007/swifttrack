@@ -135,7 +135,7 @@ export function CommercialMetricStrip({ stats, loading }) {
         <div className="p-4 sm:p-5 min-w-0 overflow-hidden">
           <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-slate-400">
             <span className="truncate">TOTAL ORDERS</span>
-            <span className="text-slate-400 shrink-0">POS + DISPATCH</span>
+            <span className="text-slate-400 shrink-0">ORDERS + DISPATCH</span>
           </div>
           <div className="mt-2 text-xl xl:text-2xl font-bold font-mono tabular-nums text-white tracking-tight truncate">
             {stats?.ordersCount ?? '—'}

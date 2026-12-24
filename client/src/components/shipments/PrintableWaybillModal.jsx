@@ -1,4 +1,4 @@
-// client/src/components/pos/PrintableWaybillModal.jsx
+// client/src/components/shipments/PrintableWaybillModal.jsx
 import React from 'react';
 import { Printer, X, CheckCircle2, ShieldCheck, ArrowRight, Package, MapPin, Phone, Mail, Building2 } from 'lucide-react';
 import { api } from '../../services/api.js';

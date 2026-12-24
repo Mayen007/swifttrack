@@ -375,7 +375,6 @@ router.get('/dashboard-charts', authenticateToken, authorize('reports', 'financi
             SELECT 
                 ${SQL_HELPERS.dateStr('created_at')} as order_date, 
                 count(*) as order_count,
-                COALESCE(SUM(CASE WHEN order_type = 'POS_WALKIN' THEN 1 ELSE 0 END), 0) as pos_count,
                 COALESCE(SUM(CASE WHEN order_type = 'DELIVERY_ORDER' THEN 1 ELSE 0 END), 0) as delivery_count
             FROM orders
             WHERE ${SQL_HELPERS.daysAgoFilter('created_at')}
@@ -428,7 +427,7 @@ router.get('/dashboard-charts', authenticateToken, authorize('reports', 'financi
             const dateStr = d.toISOString().split('T')[0];
             const displayLabel = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
-            const oData = ordersMap.get(dateStr) || { order_count: 0, pos_count: 0, delivery_count: 0 };
+            const oData = ordersMap.get(dateStr) || { order_count: 0, delivery_count: 0 };
             const rData = revenueMap.get(dateStr) || { gross_revenue: 0, net_sales: 0, tax_amount: 0 };
 
             totalOrdersInRange += oData.order_count;
@@ -438,7 +437,6 @@ router.get('/dashboard-charts', authenticateToken, authorize('reports', 'financi
                 date: dateStr,
                 label: displayLabel,
                 orders: oData.order_count,
-                posOrders: oData.pos_count,
                 deliveryOrders: oData.delivery_count
             });
 

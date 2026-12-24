@@ -1,5 +1,5 @@
 // server/services/counterBookingService.js
-// SwiftTrack Logistics: Stage 6 POS Counter Booking, Volumetric Rating, Payments & Waybill Generation
+// SwiftTrack Logistics: Counter Parcel Booking, Volumetric Rating, Payments & Waybill Generation
 const crypto = require('node:crypto');
 const dbAdapter = require('../db/dbAdapter.js');
 const shipmentPricingService = require('./shipmentPricingService.js');
@@ -350,7 +350,7 @@ async function bookCounterShipment(data, user = {}) {
             shipmentId,
             originHubId,
             `${originHub.name} Counter Intake`,
-            data.device_id || 'POS-TERMINAL-01',
+            data.device_id || 'COUNTER-TERMINAL-01',
             user.id || 1,
             JSON.stringify({ notes: 'Accepted and scanned into hub custody at counter booking', role: user.roleName || 'CASHIER' })
         ]);
@@ -384,7 +384,7 @@ async function bookCounterShipment(data, user = {}) {
                 p.mpesa_phone || null,
                 payStatus,
                 user.id || 1,
-                data.notes || (p.method === 'ACCOUNT' ? `Corporate Account Billed: PO Ref ${p.account_po_ref || 'None'}` : 'POS Counter Parcel Booking Tender')
+                data.notes || (p.method === 'ACCOUNT' ? `Corporate Account Billed: PO Ref ${p.account_po_ref || 'None'}` : 'Counter Parcel Booking Tender')
             ]);
 
             createdPayments.push({

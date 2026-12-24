@@ -7,16 +7,16 @@ export function CommercialQuickNav({ onNavigate }) {
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
       <button
-        onClick={() => onNavigate('pos')}
+        onClick={() => onNavigate('booking')}
         className="p-3 bg-[#141822] hover:bg-[#1b2230] border border-[#222834] hover:border-[#38455e] rounded text-left transition-colors cursor-pointer group"
       >
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider group-hover:text-amber-400 transition-colors">
-            [1] POS TERMINAL
+            [1] PARCEL INTAKE
           </span>
           <Receipt className="w-3.5 h-3.5 text-slate-400 group-hover:text-amber-400" />
         </div>
-        <div className="mt-1 text-xs font-semibold text-white">Fast Walk-in Sale</div>
+        <div className="mt-1 text-xs font-semibold text-white">Counter Booking & Waybill</div>
       </button>
 
       <button

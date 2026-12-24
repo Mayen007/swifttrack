@@ -409,7 +409,7 @@ export function InitialSetupModal({ isOpen, onClose, onComplete, onStartTour }) 
             {step === 2 && (
               <form onSubmit={handleCreateFirstBranch} className="space-y-4">
                 <p className={`text-xs leading-relaxed ${bodyText}`}>
-                  Every parcel, manifest, and POS register belongs to an operating hub. Set up your first parcel hub now to start processing waybills and dispatches.
+                  Every parcel and manifest belongs to an operating hub. Set up your first parcel hub now to start processing waybills and dispatches.
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">

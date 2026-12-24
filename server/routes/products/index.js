@@ -115,7 +115,7 @@ router.get('/variant-barcode/:barcode', authenticateToken, async (req, res) => {
     }
 });
 
-// 4. Dynamic Price Resolver Endpoint (Used by POS, Orders & Cart)
+// 4. Dynamic Price Resolver Endpoint (Used by Orders & Cart)
 router.post('/resolve-price', authenticateToken, async (req, res) => {
     try {
         const {

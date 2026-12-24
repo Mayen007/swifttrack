@@ -352,7 +352,7 @@ export function CustomerDetailModal({ customerId, isOpen, onClose, onCustomerUpd
                 <p className="text-lg font-bold text-amber-400 mt-0.5 font-mono">
                   KES {Number(customer?.summary?.total_spent || 0).toLocaleString()}
                 </p>
-                <span className="text-[10px] text-gray-400">Gross POS + Deliveries</span>
+                <span className="text-[10px] text-gray-400">Gross Sales + Deliveries</span>
               </div>
 
               <div className="bg-gray-900/90 border border-gray-800 p-3 rounded-xl">
@@ -410,7 +410,7 @@ export function CustomerDetailModal({ customerId, isOpen, onClose, onCustomerUpd
                     <div>
                       <h4 className="text-xs font-bold text-gray-300 uppercase tracking-wider">Account Operational Status</h4>
                       <p className="text-xs text-gray-400 mt-0.5">
-                        Controls whether this customer can place new delivery orders or checkout at POS terminals.
+                        Controls whether this customer can place new delivery orders.
                       </p>
                     </div>
 
@@ -765,7 +765,7 @@ export function CustomerDetailModal({ customerId, isOpen, onClose, onCustomerUpd
                   <div className="flex items-center justify-between">
                     <div>
                       <h3 className="text-sm font-bold text-slate-100">Order & Fulfillment History</h3>
-                      <p className="text-xs text-gray-400">All walk-in POS sales and delivery dispatches for this customer</p>
+                      <p className="text-xs text-gray-400">All fulfillment and delivery dispatches for this customer</p>
                     </div>
                   </div>
 

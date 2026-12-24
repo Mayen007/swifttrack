@@ -85,13 +85,13 @@ const NEXT_STEP_BY_STATUS = {
   BOOKED: {
     title: 'Complete counter intake',
     detail: 'Confirm payment requirements and hand the parcel over for origin-hub processing.',
-    view: 'pos',
+    view: 'booking',
     roles: ['SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER']
   },
   PAYMENT_PENDING: {
     title: 'Resolve payment, then receive the parcel',
     detail: 'Check the counter payment status before routing this shipment into hub operations.',
-    view: 'pos',
+    view: 'booking',
     roles: ['SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER']
   },
   PAID: {
@@ -403,7 +403,7 @@ export function ShipmentsView({ onNavigate }) {
 
           {onNavigate && (
             <button
-              onClick={() => onNavigate('pos')}
+              onClick={() => onNavigate('booking')}
               className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white flex items-center gap-2 shadow-lg shadow-blue-600/20 transition"
             >
               <Plus className="w-4 h-4" />
@@ -680,7 +680,7 @@ export function ShipmentsView({ onNavigate }) {
                     onClick={() => onNavigate(availableNextStep.view)}
                     type="button"
                   >
-                    Open {availableNextStep.view === 'pos'
+                    Open {availableNextStep.view === 'booking'
                       ? 'counter intake'
                       : availableNextStep.view === 'hub-operations'
                         ? 'hub operations'

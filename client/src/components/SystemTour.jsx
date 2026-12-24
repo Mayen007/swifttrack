@@ -72,7 +72,7 @@ const FIRST_TASK_BY_ROLE = {
     title: 'Book your first parcel.',
     description: 'Open the counter terminal to create a waybill and accept payment.',
     actionLabel: 'Open parcel intake',
-    view: 'pos',
+    view: 'booking',
     icon: ScanBarcode,
   },
   DRIVER: {

@@ -1,5 +1,5 @@
 -- ==============================================================================
--- PRODUCTION RELATIONAL SCHEMA FOR SINGLE-TENANT MULTI-BRANCH LOGISTICS + POS
+-- PRODUCTION RELATIONAL SCHEMA FOR SINGLE-TENANT MULTI-BRANCH LOGISTICS
 -- Database: PostgreSQL 14+ (High Precision, Strict Typing & Immutability Triggers)
 -- Company: SwiftTrack Kenya Logistics Ltd (Single Owner - No tenant_id)
 -- Primary Isolation Key: branch_id
@@ -390,7 +390,7 @@ CREATE TABLE IF NOT EXISTS orders (
     order_number VARCHAR(100) NOT NULL UNIQUE,
     customer_id INTEGER REFERENCES customers(id) ON DELETE RESTRICT,
     cashier_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
-    order_type VARCHAR(50) NOT NULL DEFAULT 'POS_WALKIN', -- POS_WALKIN, DELIVERY_ORDER
+    order_type VARCHAR(50) NOT NULL DEFAULT 'DELIVERY_ORDER',
     status VARCHAR(50) NOT NULL DEFAULT 'PENDING', -- PENDING, CONFIRMED, PREPARING, READY_FOR_DISPATCH, DISPATCHED, DELIVERED, COMPLETED, CANCELLED
     subtotal NUMERIC(12, 2) NOT NULL DEFAULT 0.00,
     discount_amount NUMERIC(12, 2) NOT NULL DEFAULT 0.00,
@@ -420,7 +420,7 @@ CREATE TABLE IF NOT EXISTS order_items (
     total_price NUMERIC(12, 2) NOT NULL
 );
 
--- 18. SALES (Completed POS checkouts)
+-- 18. SALES (Completed commercial checkouts)
 CREATE TABLE IF NOT EXISTS sales (
     id SERIAL PRIMARY KEY,
     branch_id INTEGER NOT NULL REFERENCES branches(id) ON DELETE RESTRICT,

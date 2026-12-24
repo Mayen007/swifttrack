@@ -25,7 +25,7 @@ export function InventoryKpis({ totals = {} }) {
     {
       label: 'AVAILABLE (SELLABLE)',
       value: available,
-      sub: 'Pickable For Orders/POS',
+      sub: 'Pickable for Parcel Operations',
       icon: CheckCircle2,
       color: 'text-emerald-400',
       border: 'border-emerald-500/30',

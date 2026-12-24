@@ -214,7 +214,7 @@ async function runTest(name, fn) {
             assert.strictEqual(list[0].variant_sku, variantSku);
         });
 
-        await runTest('3.3: GET /api/v1/products/variant-barcode/:barcode directly scans variant for POS', async () => {
+        await runTest('3.3: GET /api/v1/products/variant-barcode/:barcode resolves a variant barcode', async () => {
             const res = await makeRequest(`/api/v1/products/variant-barcode/${variantBarcode}`);
             assert.strictEqual(res.status, 200);
             const scanned = res.body.data || res.body;

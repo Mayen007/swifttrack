@@ -32,7 +32,7 @@ SwiftTrack connects physical regional hubs (**Nairobi parcel hub `NBO987`**, **M
   - [3.7 Operations Control Tower & Real-Time Telemetry](#37-operations-control-tower--real-time-telemetry)
   - [3.8 Transactional Outbox & Notifications Engine](#38-transactional-outbox--notifications-engine)
   - [3.9 Durable Offline & Edge Operations Gateway](#39-durable-offline--edge-operations-gateway)
-  - [3.10 Logistics Counter POS & Fiscal Intake](#310-logistics-counter-pos--fiscal-intake)
+  - [3.10 Logistics Counter Intake & Fiscal Payments](#310-logistics-counter-pos--fiscal-intake)
 - [4. Authoritative Database Architecture & Migrations](#4-authoritative-database-architecture--migrations)
 - [5. Role-Based Access Control (RBAC) & Test Accounts](#5-role-based-access-control-rbac--test-accounts)
 - [6. Enterprise Security & Cryptographic Hardening](#6-enterprise-security--cryptographic-hardening)
@@ -54,7 +54,7 @@ rather than acting as final steps.
 
 | Stage | Operator action | Primary workspace |
 | --- | --- | --- |
-| Book | Capture sender, recipient, service, parcel details, and payment; create the waybill. | Parcel Intake (POS) or an authorized API integration |
+| Book | Capture sender, recipient, service, parcel details, and payment; create the waybill. | Parcel Counter Intake or an authorized API integration |
 | Receive | Record physical acceptance and custody at the origin station. | Hub Operations |
 | Sort and dispatch | Sort for the next leg, consolidate into a manifest, assign an eligible driver and vehicle, then dispatch. | Hub Operations and Dispatch |
 | Transfer between hubs | Track the leg, receive the parcel into a persisted receiving session, and investigate any manifest variance. Repeat sorting and dispatch for each remaining leg. | Dispatch and Hub Operations |
@@ -156,7 +156,7 @@ SwiftTrack strictly separates four distinct domain concepts to ensure full audit
 - **Idempotent Client UUIDs**: Client-generated UUIDs prevent duplicate processing of replayed scan events and custody handovers.
 - **Cached Response Synchronization**: Automatic batch sync upon network restoration with deterministic conflict resolution.
 
-### 3.10 Logistics Counter POS & Fiscal Intake
+### 3.10 Logistics Counter Intake & Fiscal Payments
 - **Walk-in Parcel Booking**: Counter booking interface supporting package dimensioning, automated pricing quotes, recipient registration, and immediate waybill thermal printing.
 - **Safaricom M-Pesa Daraja Integration**: Native STK Push simulation with callback confirmation and automatic ledger settlement.
 - **Statutory KRA 16% Output VAT**: Compliant fiscal receipts displaying tax breakdown, KRA PIN, cashier register number, and ESC/POS 80mm/58mm formatting.
@@ -168,50 +168,50 @@ SwiftTrack strictly separates four distinct domain concepts to ensure full audit
 SwiftTrack uses **PostgreSQL 16 as its authoritative production database engine**, with a high-performance, WAL-mode SQLite fallback engine for offline edge nodes and local unit tests.
 
 ### PostgreSQL Migration Suite (27 Sequential Migrations)
-The authoritative schema is version-controlled in [`server/db/postgres/migrations/`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/db/postgres/migrations/):
+The authoritative schema is version-controlled in [`server/db/postgres/migrations/`](./server/db/postgres/migrations/):
 
 | Migration | File | Description & Invariants Enforced |
 | :--- | :--- | :--- |
-| `001` | [`001_initial_schema.sql`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/db/postgres/migrations/001_initial_schema.sql) | Baseline relational schema: 36 core tables, foreign keys, unique constraints. |
-| `002` | [`002_soft_delete_and_retention.sql`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/db/postgres/migrations/002_soft_delete_and_retention.sql) | Soft-deletion columns, retention metadata, and partial unique indexes. |
-| `003` | [`003_performance_indexes.sql`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/db/postgres/migrations/003_performance_indexes.sql) | Compound, partial, and GIN indexes for high-throughput logistics and POS queries. |
-| `004` | [`004_commerce_catalog_variants_pricing.sql`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/db/postgres/migrations/004_commerce_catalog_variants_pricing.sql) | Product catalog, variants, brands, suppliers, and dynamic pricing. |
-| `005` | [`005_inventory_states.sql`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/db/postgres/migrations/005_inventory_states.sql) | Multi-state inventory ledger (`ON_HAND`, `AVAILABLE`, `RESERVED`, `IN_TRANSIT`, `DAMAGED`, `EXPIRED`). |
-| `006` | [`006_inventory_operations.sql`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/db/postgres/migrations/006_inventory_operations.sql) | Stock movement and atomic inventory adjustment operations. |
-| `007` | [`007_advanced_inventory.sql`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/db/postgres/migrations/007_advanced_inventory.sql) | Batch/lot tracking, expiry control, and inventory valuation. |
-| `008` | [`008_customer_management.sql`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/db/postgres/migrations/008_customer_management.sql) | Shipper and consignee CRM directory, addresses, and credit terms. |
-| `009` | [`009_pos_shifts_and_drawer.sql`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/db/postgres/migrations/009_pos_shifts_and_drawer.sql) | POS shifts, cash drawer sessions, and register controls. |
-| `010` | [`010_orders_engine.sql`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/db/postgres/migrations/010_orders_engine.sql) | Order lifecycle, allocations, and tender balances. |
-| `011` | [`011_payments_engine.sql`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/db/postgres/migrations/011_payments_engine.sql) | Payments ledger, tenders, and M-Pesa transaction linkage. |
-| `012` | [`012_procurement_lifecycle.sql`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/db/postgres/migrations/012_procurement_lifecycle.sql) | Suppliers, purchase orders, goods receipt notes (GRN), and invoices. |
-| `013` | [`013_fleet_drivers.sql`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/db/postgres/migrations/013_fleet_drivers.sql) | Driver rostering, licences, duty status, and compliance records. |
-| `014` | [`014_fleet_vehicles.sql`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/db/postgres/migrations/014_fleet_vehicles.sql) | Fleet vehicles, capacity limits, maintenance, and telematics. |
-| `015` | [`015_logistics_hubs_and_foundations.sql`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/db/postgres/migrations/015_logistics_hubs_and_foundations.sql) | Hub capability extensions, logistics permissions, and the principal-bound `idempotency_keys` table (unique `(user_id, idempotency_key)`). |
-| `016` | [`016_shipment_core.sql`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/db/postgres/migrations/016_shipment_core.sql) | Shipment core: shipments, parcels, legs, waybills, and tracking events. |
-| `017` | [`017_transport_management.sql`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/db/postgres/migrations/017_transport_management.sql) | Corridors, transport runs, manifests, checkpoints, and vehicle assignments. |
-| `018` | [`018_physical_custody_and_hub_operations.sql`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/db/postgres/migrations/018_physical_custody_and_hub_operations.sql) | Barcode scans, formal handoffs, hub receiving, and discrepancy detection. |
-| `019` | [`019_last_mile_delivery_and_exceptions.sql`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/db/postgres/migrations/019_last_mile_delivery_and_exceptions.sql) | Delivery attempts, `BR-008` failure reasons, POD evidence, and centralized exceptions. |
-| `020` | [`020_pos_counter_booking_and_waybills.sql`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/db/postgres/migrations/020_pos_counter_booking_and_waybills.sql) | Counter booking, payment linking, and waybill generation. |
-| `021` | [`021_cod_settlements_and_reconciliation.sql`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/db/postgres/migrations/021_cod_settlements_and_reconciliation.sql) | COD settlements, remittances, and financial reconciliation (`BR-010`). |
-| `022` | [`022_control_tower_and_network_telemetry.sql`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/db/postgres/migrations/022_control_tower_and_network_telemetry.sql) | Operations Control Tower views and network telemetry aggregates. |
-| `023` | [`023_logistics_notifications_engine.sql`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/db/postgres/migrations/023_logistics_notifications_engine.sql) | Transactional outbox, notification templates, and delivery infrastructure. |
-| `024` | [`024_remove_default_demo_tariffs.sql`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/db/postgres/migrations/024_remove_default_demo_tariffs.sql) | Removes only unchanged sample global tariffs previously inserted by migration 023. |
-| `025` | [`025_onboarding_flag.sql`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/db/postgres/migrations/025_onboarding_flag.sql) | Persists organization onboarding completion state. |
-| `026` | [`026_classify_headquarters_branch.sql`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/db/postgres/migrations/026_classify_headquarters_branch.sql) | Classifies `NRB-HQ` as administrative headquarters, not an operational parcel hub. |
-| `027` | [`027_archive_shipments.sql`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/db/postgres/migrations/027_archive_shipments.sql) | Adds shipment archival state (`is_archived`, `archived_at`) and index. |
+| `001` | [`001_initial_schema.sql`](./server/db/postgres/migrations/001_initial_schema.sql) | Baseline relational schema: 36 core tables, foreign keys, unique constraints. |
+| `002` | [`002_soft_delete_and_retention.sql`](./server/db/postgres/migrations/002_soft_delete_and_retention.sql) | Soft-deletion columns, retention metadata, and partial unique indexes. |
+| `003` | [`003_performance_indexes.sql`](./server/db/postgres/migrations/003_performance_indexes.sql) | Compound, partial, and GIN indexes for high-throughput logistics and POS queries. |
+| `004` | [`004_commerce_catalog_variants_pricing.sql`](./server/db/postgres/migrations/004_commerce_catalog_variants_pricing.sql) | Product catalog, variants, brands, suppliers, and dynamic pricing. |
+| `005` | [`005_inventory_states.sql`](./server/db/postgres/migrations/005_inventory_states.sql) | Multi-state inventory ledger (`ON_HAND`, `AVAILABLE`, `RESERVED`, `IN_TRANSIT`, `DAMAGED`, `EXPIRED`). |
+| `006` | [`006_inventory_operations.sql`](./server/db/postgres/migrations/006_inventory_operations.sql) | Stock movement and atomic inventory adjustment operations. |
+| `007` | [`007_advanced_inventory.sql`](./server/db/postgres/migrations/007_advanced_inventory.sql) | Batch/lot tracking, expiry control, and inventory valuation. |
+| `008` | [`008_customer_management.sql`](./server/db/postgres/migrations/008_customer_management.sql) | Shipper and consignee CRM directory, addresses, and credit terms. |
+| `009` | [`009_pos_shifts_and_drawer.sql`](./server/db/postgres/migrations/009_pos_shifts_and_drawer.sql) | POS shifts, cash drawer sessions, and register controls. |
+| `010` | [`010_orders_engine.sql`](./server/db/postgres/migrations/010_orders_engine.sql) | Order lifecycle, allocations, and tender balances. |
+| `011` | [`011_payments_engine.sql`](./server/db/postgres/migrations/011_payments_engine.sql) | Payments ledger, tenders, and M-Pesa transaction linkage. |
+| `012` | [`012_procurement_lifecycle.sql`](./server/db/postgres/migrations/012_procurement_lifecycle.sql) | Suppliers, purchase orders, goods receipt notes (GRN), and invoices. |
+| `013` | [`013_fleet_drivers.sql`](./server/db/postgres/migrations/013_fleet_drivers.sql) | Driver rostering, licences, duty status, and compliance records. |
+| `014` | [`014_fleet_vehicles.sql`](./server/db/postgres/migrations/014_fleet_vehicles.sql) | Fleet vehicles, capacity limits, maintenance, and telematics. |
+| `015` | [`015_logistics_hubs_and_foundations.sql`](./server/db/postgres/migrations/015_logistics_hubs_and_foundations.sql) | Hub capability extensions, logistics permissions, and the principal-bound `idempotency_keys` table (unique `(user_id, idempotency_key)`). |
+| `016` | [`016_shipment_core.sql`](./server/db/postgres/migrations/016_shipment_core.sql) | Shipment core: shipments, parcels, legs, waybills, and tracking events. |
+| `017` | [`017_transport_management.sql`](./server/db/postgres/migrations/017_transport_management.sql) | Corridors, transport runs, manifests, checkpoints, and vehicle assignments. |
+| `018` | [`018_physical_custody_and_hub_operations.sql`](./server/db/postgres/migrations/018_physical_custody_and_hub_operations.sql) | Barcode scans, formal handoffs, hub receiving, and discrepancy detection. |
+| `019` | [`019_last_mile_delivery_and_exceptions.sql`](./server/db/postgres/migrations/019_last_mile_delivery_and_exceptions.sql) | Delivery attempts, `BR-008` failure reasons, POD evidence, and centralized exceptions. |
+| `020` | [`020_pos_counter_booking_and_waybills.sql`](./server/db/postgres/migrations/020_pos_counter_booking_and_waybills.sql) | Counter booking, payment linking, and waybill generation. |
+| `021` | [`021_cod_settlements_and_reconciliation.sql`](./server/db/postgres/migrations/021_cod_settlements_and_reconciliation.sql) | COD settlements, remittances, and financial reconciliation (`BR-010`). |
+| `022` | [`022_control_tower_and_network_telemetry.sql`](./server/db/postgres/migrations/022_control_tower_and_network_telemetry.sql) | Operations Control Tower views and network telemetry aggregates. |
+| `023` | [`023_logistics_notifications_engine.sql`](./server/db/postgres/migrations/023_logistics_notifications_engine.sql) | Transactional outbox, notification templates, and delivery infrastructure. |
+| `024` | [`024_remove_default_demo_tariffs.sql`](./server/db/postgres/migrations/024_remove_default_demo_tariffs.sql) | Removes only unchanged sample global tariffs previously inserted by migration 023. |
+| `025` | [`025_onboarding_flag.sql`](./server/db/postgres/migrations/025_onboarding_flag.sql) | Persists organization onboarding completion state. |
+| `026` | [`026_classify_headquarters_branch.sql`](./server/db/postgres/migrations/026_classify_headquarters_branch.sql) | Classifies `NRB-HQ` as administrative headquarters, not an operational parcel hub. |
+| `027` | [`027_archive_shipments.sql`](./server/db/postgres/migrations/027_archive_shipments.sql) | Adds shipment archival state (`is_archived`, `archived_at`) and index. |
 
 ### Data Access Architecture (Repository Pattern)
-Business services communicate through dedicated domain repositories in [`server/repositories/`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/repositories/):
-- [`shipmentRepository.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/repositories/shipmentRepository.js) — Shipments, parcels, multi-leg decomposition, and state queries.
-- [`transportRepository.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/repositories/transportRepository.js) — Corridors, transport runs, manifests, and en-route checkpoints.
-- [`vehicleRepository.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/repositories/vehicleRepository.js) — Fleet registry, vehicle availability, maintenance flags, and telemetry.
-- [`driverRepository.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/repositories/driverRepository.js) — Driver roster, licensing credentials, shift duty states, and assignment tracking.
-- [`hubRepository.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/repositories/hubRepository.js) — Distribution centers, receiving bays, staging zones, and inventory balances.
-- [`custodyRepository.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/repositories/custodyRepository.js) — Barcode scan logs, physical handoffs, and shortage/overage logs.
-- [`lastMileRepository.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/repositories/lastMileRepository.js) — Delivery dispatches, attempt histories, and immutable POD evidence.
-- [`codRepository.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/repositories/codRepository.js) — Cash collection tracking, remittance deposits, and managerial reconciliation.
-- [`notificationRepository.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/repositories/notificationRepository.js) — Outbox queue persistence, worker delivery states, and dead letters.
-- [`auditRepository.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/repositories/auditRepository.js) — Append-only audit trail logging and compliance inquiries.
+Business services communicate through dedicated domain repositories in [`server/repositories/`](./server/repositories/):
+- [`shipmentRepository.js`](./server/repositories/shipmentRepository.js) — Shipments, parcels, multi-leg decomposition, and state queries.
+- [`transportRepository.js`](./server/repositories/transportRepository.js) — Corridors, transport runs, manifests, and en-route checkpoints.
+- [`vehicleRepository.js`](./server/repositories/vehicleRepository.js) — Fleet registry, vehicle availability, maintenance flags, and telemetry.
+- [`driverRepository.js`](./server/repositories/driverRepository.js) — Driver roster, licensing credentials, shift duty states, and assignment tracking.
+- [`hubRepository.js`](./server/repositories/hubRepository.js) — Distribution centers, receiving bays, staging zones, and inventory balances.
+- [`custodyRepository.js`](./server/repositories/custodyRepository.js) — Barcode scan logs, physical handoffs, and shortage/overage logs.
+- [`deliveryRepository.js`](./server/repositories/deliveryRepository.js) — Delivery dispatches, attempt histories, and immutable POD evidence.
+- [`codRepository.js`](./server/repositories/codRepository.js) — Cash collection tracking, remittance deposits, and managerial reconciliation.
+- [`notificationRepository.js`](./server/repositories/notificationRepository.js) — Outbox queue persistence, worker delivery states, and dead letters.
+- [`auditRepository.js`](./server/repositories/auditRepository.js) — Append-only audit trail logging and compliance inquiries.
 
 ---
 
@@ -239,7 +239,7 @@ password, then create operational accounts from verified business records.
 
 ## 7. Automated Verification & Test Matrix
 
-The unified runner at [`scripts/run-all-tests.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/scripts/run-all-tests.js) schedules **46 suites** covering backend services, state machines, database layers, security barriers, frontend contracts, and an end-to-end acceptance journey:
+The unified runner at [`scripts/run-all-tests.js`](./scripts/run-all-tests.js) schedules **46 suites** covering backend services, state machines, database layers, security barriers, frontend contracts, and an end-to-end acceptance journey:
 
 ```text
 ======================================================================
@@ -254,80 +254,78 @@ The runner prints the authoritative PASS/FAIL summary per execution.
 The catalog mirrors `scripts/run-all-tests.js` exactly. Additional focused verification scripts not included in `test:all` (for example `tests/verify-auth-phase1.js`, `tests/verify-auth-phase1-2.js`, `tests/verify-api-foundation.js`, `tests/verify-phase1-exit-criteria.js`, `tests/verify-db-postgres.js`, and `tests/database/test-production-seed-safety.js`) can be run individually.
 
 1. **Architectural Guardrails & Security (6 Suites)**
-   - [`scripts/verify-architecture-rules.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/scripts/verify-architecture-rules.js) — Enforces repository boundaries and forbids direct database imports from routes/services.
-   - [`scripts/audit-secrets.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/scripts/audit-secrets.js) — Scans tracked files for leaked credentials and private keys.
-   - [`tests/security/test-sql-injection.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/security/test-sql-injection.js) — SQL injection defense across parameterized endpoints.
-   - [`tests/security/test-csrf-cors.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/security/test-csrf-cors.js) — CORS origins, pre-flight headers, and CSRF token barriers.
-   - [`tests/security/test-xss.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/security/test-xss.js) — Input sanitization, CSP headers, and payload escaping.
-   - [`tests/security/test-idempotency-isolation.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/security/test-idempotency-isolation.js) — Principal-bound idempotency: anonymous bypass, per-user isolation, auth-failure/non-2xx non-caching, concurrent `409`, and expired-key reuse.
+   - [`scripts/verify-architecture-rules.js`](./scripts/verify-architecture-rules.js) — Enforces repository boundaries and forbids direct database imports from routes/services.
+   - [`scripts/audit-secrets.js`](./scripts/audit-secrets.js) — Scans tracked files for leaked credentials and private keys.
+   - [`tests/security/test-sql-injection.js`](./tests/security/test-sql-injection.js) — SQL injection defense across parameterized endpoints.
+   - [`tests/security/test-csrf-cors.js`](./tests/security/test-csrf-cors.js) — CORS origins, pre-flight headers, and CSRF token barriers.
+   - [`tests/security/test-xss.js`](./tests/security/test-xss.js) — Input sanitization, CSP headers, and payload escaping.
+   - [`tests/security/test-idempotency-isolation.js`](./tests/security/test-idempotency-isolation.js) — Principal-bound idempotency: anonymous bypass, per-user isolation, auth-failure/non-2xx non-caching, concurrent `409`, and expired-key reuse.
 
 2. **Database & Data Architecture (1 Suite)**
-   - [`tests/database/test-postgres-data-architecture.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/database/test-postgres-data-architecture.js) — All 27 PostgreSQL migrations, repository boundaries, constraints, and indexes.
+   - [`tests/database/test-postgres-data-architecture.js`](./tests/database/test-postgres-data-architecture.js) — All 27 PostgreSQL migrations, repository boundaries, constraints, and indexes.
 
 3. **Core System & API Documentation Parity (2 Suites)**
-   - [`tests/verify-system.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/verify-system.js) — Comprehensive integration flows spanning authentication, branch isolation, POS, stock, manifests, backups, and audit immutability.
-   - [`tests/docs/test-api-doc-parity.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/docs/test-api-doc-parity.js) — Ensures documented endpoints exist in the live Express router and OpenAPI spec.
+   - [`tests/verify-system.js`](./tests/verify-system.js) — Comprehensive integration flows spanning authentication, branch isolation, stock, manifests, backups, and audit immutability.
+   - [`tests/docs/test-api-doc-parity.js`](./tests/docs/test-api-doc-parity.js) — Ensures documented endpoints exist in the live Express router and OpenAPI spec.
 
 4. **Inventory & Warehousing (3 Suites)**
-   - [`tests/inventory/test-inventory-states.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/inventory/test-inventory-states.js) — Reserved, allocated, in-transit, and damaged inventory transitions.
-   - [`tests/inventory/test-inventory-operations.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/inventory/test-inventory-operations.js) — Atomic stock movements and adjustment guardrails.
-   - [`tests/inventory/test-advanced-inventory.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/inventory/test-advanced-inventory.js) — Batch/lot expiry control and valuation.
+   - [`tests/inventory/test-inventory-states.js`](./tests/inventory/test-inventory-states.js) — Reserved, allocated, in-transit, and damaged inventory transitions.
+   - [`tests/inventory/test-inventory-operations.js`](./tests/inventory/test-inventory-operations.js) — Atomic stock movements and adjustment guardrails.
+   - [`tests/inventory/test-advanced-inventory.js`](./tests/inventory/test-advanced-inventory.js) — Batch/lot expiry control and valuation.
 
-5. **Point of Sale (2 Suites)**
-   - [`tests/pos/test-complete-pos-workflow.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/pos/test-complete-pos-workflow.js) — POS cart tenders, KRA 16% VAT calculation, shift, and till management.
-   - [`tests/logistics/test-pos-counter-booking.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/logistics/test-pos-counter-booking.js) — Counter booking, volumetric pricing, and waybill printing.
+5. **Parcel Counter Booking (1 Suite)**
+   - [`tests/logistics/test-shipments-core.js`](./tests/logistics/test-shipments-core.js) — Shipment booking, volumetric pricing, lifecycle transitions, and waybills.
 
 6. **Orders Engine (1 Suite)**
-   - [`tests/orders/test-orders-engine.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/orders/test-orders-engine.js) — Order lifecycle, allocation, branch filtering, and tender balances.
+   - [`tests/orders/test-orders-engine.js`](./tests/orders/test-orders-engine.js) — Order lifecycle, allocation, branch filtering, and tender balances.
 
 7. **Commercial Catalog & Customers (3 Suites)**
-   - [`tests/commerce/test-catalog-variants.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/commerce/test-catalog-variants.js) — SKU variants, brands, categories, and packaging dimensions.
-   - [`tests/commerce/test-pricing-engine.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/commerce/test-pricing-engine.js) — Dynamic pricing matrices, customer discounts, and tier rules.
-   - [`tests/customers/test-customer-management.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/customers/test-customer-management.js) — Corporate shipper profiles, addresses, and credit limits.
+   - [`tests/commerce/test-catalog-variants.js`](./tests/commerce/test-catalog-variants.js) — SKU variants, brands, categories, and packaging dimensions.
+   - [`tests/commerce/test-pricing-engine.js`](./tests/commerce/test-pricing-engine.js) — Dynamic pricing matrices, customer discounts, and tier rules.
+   - [`tests/customers/test-customer-management.js`](./tests/customers/test-customer-management.js) — Corporate shipper profiles, addresses, and credit limits.
 
 8. **Procurement Lifecycle (1 Suite)**
-   - [`tests/procurement/test-procurement-lifecycle.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/procurement/test-procurement-lifecycle.js) — PO creation, approvals, goods receiving notes (GRN), and invoice matching.
+   - [`tests/procurement/test-procurement-lifecycle.js`](./tests/procurement/test-procurement-lifecycle.js) — PO creation, approvals, goods receiving notes (GRN), and invoice matching.
 
 9. **Reporting & Analytics (1 Suite)**
-   - [`tests/reports/test-reports-engine.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/reports/test-reports-engine.js) — Financial reporting and operational analytics aggregates.
+   - [`tests/reports/test-reports-engine.js`](./tests/reports/test-reports-engine.js) — Financial reporting and operational analytics aggregates.
 
 10. **Payments & Billing (2 Suites)**
-    - [`tests/payments/test-payments-engine.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/payments/test-payments-engine.js) — Payments ledger, tender handling, and M-Pesa settlement.
-    - [`tests/logistics/test-daraja-gateway.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/logistics/test-daraja-gateway.js) — Safaricom Daraja STK push and callback processing.
+    - [`tests/payments/test-payments-engine.js`](./tests/payments/test-payments-engine.js) — Payments ledger, tender handling, and M-Pesa settlement.
+    - [`tests/logistics/test-daraja-gateway.js`](./tests/logistics/test-daraja-gateway.js) — Safaricom Daraja STK push and callback processing.
 
 11. **Logistics & Transport Runs (12 Suites)**
-    - [`tests/logistics/test-shipments-core.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/logistics/test-shipments-core.js) — Canonical state machine transitions, dimensional rating, and parcel integrity.
-    - [`tests/logistics/test-transport-runs.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/logistics/test-transport-runs.js) — Corridors, vehicle lock-and-load validation, manifests, and checkpoints.
-    - [`tests/logistics/test-physical-custody.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/logistics/test-physical-custody.js) — Scan tracking, formal handoffs, and shortage/overage detection.
-    - [`tests/logistics/test-last-mile-delivery.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/logistics/test-last-mile-delivery.js) — Dispatch queue, BR-008 failure codes, and OTP/signature POD.
-    - [`tests/logistics/test-cod-settlement.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/logistics/test-cod-settlement.js) — COD collection, remittance float, and variance approvals.
-    - [`tests/logistics/test-control-tower.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/logistics/test-control-tower.js) — Network telemetry, bottleneck alerts, and corridor monitoring.
-    - [`tests/logistics/test-notifications-engine.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/logistics/test-notifications-engine.js) — Transactional outbox drain, templating, and exponential backoff.
-    - [`tests/logistics/test-notifications-gateway.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/logistics/test-notifications-gateway.js) — Africa's Talking and Twilio gateway dispatch.
-    - [`tests/logistics/test-multi-leg-and-customs.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/logistics/test-multi-leg-and-customs.js) — Multi-leg transshipment and cross-border customs declarations.
-    - [`tests/logistics/test-customs-manifest.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/logistics/test-customs-manifest.js) — EAC customs and ASYCUDA manifest handling.
-    - [`tests/logistics/test-offline-sync.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/logistics/test-offline-sync.js) — Edge sync queue, idempotent replay deduplication, and sync caches.
-    - [`tests/logistics/test-client-offline-queue.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/logistics/test-client-offline-queue.js) — Client-side offline queue persistence and auto-replay.
+    - [`tests/logistics/test-shipments-core.js`](./tests/logistics/test-shipments-core.js) — Canonical state machine transitions, dimensional rating, and parcel integrity.
+    - [`tests/logistics/test-transport-runs.js`](./tests/logistics/test-transport-runs.js) — Corridors, vehicle lock-and-load validation, manifests, and checkpoints.
+    - [`tests/logistics/test-physical-custody.js`](./tests/logistics/test-physical-custody.js) — Scan tracking, formal handoffs, and shortage/overage detection.
+    - [`tests/logistics/test-last-mile-delivery.js`](./tests/logistics/test-last-mile-delivery.js) — Dispatch queue, BR-008 failure codes, and OTP/signature POD.
+    - [`tests/logistics/test-cod-settlement.js`](./tests/logistics/test-cod-settlement.js) — COD collection, remittance float, and variance approvals.
+    - [`tests/logistics/test-control-tower.js`](./tests/logistics/test-control-tower.js) — Network telemetry, bottleneck alerts, and corridor monitoring.
+    - [`tests/logistics/test-notifications-engine.js`](./tests/logistics/test-notifications-engine.js) — Transactional outbox drain, templating, and exponential backoff.
+    - [`tests/logistics/test-notifications-gateway.js`](./tests/logistics/test-notifications-gateway.js) — Africa's Talking and Twilio gateway dispatch.
+    - [`tests/logistics/test-multi-leg-and-customs.js`](./tests/logistics/test-multi-leg-and-customs.js) — Multi-leg transshipment and cross-border customs declarations.
+    - [`tests/logistics/test-customs-manifest.js`](./tests/logistics/test-customs-manifest.js) — EAC customs and ASYCUDA manifest handling.
+    - [`tests/logistics/test-offline-sync.js`](./tests/logistics/test-offline-sync.js) — Edge sync queue, idempotent replay deduplication, and sync caches.
+    - [`tests/logistics/test-client-offline-queue.js`](./tests/logistics/test-client-offline-queue.js) — Client-side offline queue persistence and auto-replay.
 
 12. **Fleet Management (2 Suites)**
-    - [`tests/logistics/test-vehicles-management.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/logistics/test-vehicles-management.js) — Vehicle registration, maintenance lifecycle, and capacity checks.
-    - [`tests/logistics/test-drivers-management.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/logistics/test-drivers-management.js) — Driver rostering, licence validity, and duty statuses.
+    - [`tests/logistics/test-vehicles-management.js`](./tests/logistics/test-vehicles-management.js) — Vehicle registration, maintenance lifecycle, and capacity checks.
+    - [`tests/logistics/test-drivers-management.js`](./tests/logistics/test-drivers-management.js) — Driver rostering, licence validity, and duty statuses.
 
-13. **Frontend Integrity (7 Suites)**
-    - [`tests/pos/test-frontend-pos.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/pos/test-frontend-pos.js) — POS register UI, scanner events, and held carts.
-    - [`tests/orders/test-frontend-orders.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/orders/test-frontend-orders.js) — Orders table UI, filters, and receipt reprinting.
-    - [`tests/payments/test-frontend-payments.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/payments/test-frontend-payments.js) — Payment modals, change calculation, and tender confirmation.
-    - [`tests/procurement/test-frontend-procurement.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/procurement/test-frontend-procurement.js) — Procurement UI routing, PO status chips, and GRN forms.
-    - [`tests/logistics/test-frontend-drivers.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/logistics/test-frontend-drivers.js) — Driver assignment UI, route lists, and courier controls.
-    - [`tests/logistics/test-frontend-vehicles.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/logistics/test-frontend-vehicles.js) — Fleet UI state and vehicle dispatch instruments.
-    - [`tests/frontend/test-ui-contracts.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/frontend/test-ui-contracts.js) — Shared UI contracts and modal stacking behavior.
+13. **Frontend Integrity (6 Suites)**
+    - [`tests/orders/test-frontend-orders.js`](./tests/orders/test-frontend-orders.js) — Orders table UI, filters, and receipt reprinting.
+    - [`tests/payments/test-frontend-payments.js`](./tests/payments/test-frontend-payments.js) — Payment modals, change calculation, and tender confirmation.
+    - [`tests/procurement/test-frontend-procurement.js`](./tests/procurement/test-frontend-procurement.js) — Procurement UI routing, PO status chips, and GRN forms.
+    - [`tests/logistics/test-frontend-drivers.js`](./tests/logistics/test-frontend-drivers.js) — Driver assignment UI, route lists, and courier controls.
+    - [`tests/logistics/test-frontend-vehicles.js`](./tests/logistics/test-frontend-vehicles.js) — Fleet UI state and vehicle dispatch instruments.
+    - [`tests/frontend/test-ui-contracts.js`](./tests/frontend/test-ui-contracts.js) — Shared UI contracts and modal stacking behavior.
 
 14. **Disaster Recovery & Observability (2 Suites)**
-    - [`tests/database/test-backup-restore.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/database/test-backup-restore.js) — Database backup and restore drill.
-    - [`tests/system/test-metrics-endpoint.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/system/test-metrics-endpoint.js) — Prometheus metrics and health endpoint contracts.
+    - [`tests/database/test-backup-restore.js`](./tests/database/test-backup-restore.js) — Database backup and restore drill.
+    - [`tests/system/test-metrics-endpoint.js`](./tests/system/test-metrics-endpoint.js) — Prometheus metrics and health endpoint contracts.
 
 15. **End-to-End Acceptance (1 Suite)**
-    - [`tests/logistics/test-e2e-acceptance.js`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/logistics/test-e2e-acceptance.js) — Complete multi-leg consignment journey from booking to POD.
+    - [`tests/logistics/test-e2e-acceptance.js`](./tests/logistics/test-e2e-acceptance.js) — Complete multi-leg consignment journey from booking to POD.
 
 ### Running Test Suites
 
@@ -354,7 +352,7 @@ npm run test:e2e            # Complete 23-Step End-to-End Consignment Journey
 
 ## 8. Deployment & Container Orchestration
 
-SwiftTrack includes a production-grade multi-stage [Dockerfile](file:///c:/Users/ariic/Documents/Logistics%20Platform/Dockerfile), an orchestration [docker-compose.yml](file:///c:/Users/ariic/Documents/Logistics%20Platform/docker-compose.yml), and a complete [GitHub Actions CI/CD Pipeline](file:///c:/Users/ariic/Documents/Logistics%20Platform/.github/workflows/ci.yml).
+SwiftTrack includes a production-grade multi-stage [Dockerfile](./Dockerfile), an orchestration [docker-compose.yml](./docker-compose.yml), and a complete [GitHub Actions CI/CD Pipeline](./.github/workflows/ci.yml).
 
 ### Docker Compose Architecture
 The production stack orchestrates three isolated services:
@@ -461,7 +459,7 @@ http://localhost:5173
 
 ## 10. Environment Configuration
 
-All environment variables are documented with sensible defaults in [`.env.example`](file:///c:/Users/ariic/Documents/Logistics%20Platform/.env.example):
+All environment variables are documented with sensible defaults in [`.env.example`](./.env.example):
 
 | Variable | Default | Purpose & Constraints |
 | :--- | :--- | :--- |
@@ -535,7 +533,7 @@ swifttrack/
 │   │   ├── driverRepository.js      # Driver profiles & duty status
 │   │   ├── hubRepository.js         # Hubs, warehouses, bays
 │   │   ├── custodyRepository.js     # Barcode scans, custody handoffs, variances
-│   │   ├── lastMileRepository.js    # Dispatches, delivery attempts, POD
+│   │   ├── deliveryRepository.js     # Dispatches, delivery attempts, POD
 │   │   ├── codRepository.js         # COD tracking & managerial reconciliation
 │   │   ├── notificationRepository.js# Transactional outbox persistence
 │   │   ├── auditRepository.js       # Forensic audit trail access
@@ -549,7 +547,7 @@ swifttrack/
 │   │   ├── cod.js                   # COD reconciliation & remittance
 │   │   ├── controlTower.js          # Control tower observability & telemetry
 │   │   ├── offlineSync.js           # Idempotent edge operations
-│   │   ├── pos.js                   # Logistics counter booking & tenders
+│   │   ├── shipments.js             # Logistics counter booking & shipment lifecycle
 │   │   └── ...                      # Additional routes (inventory, procurement, etc.)
 │   ├── services/                    # Core business domain services
 │   │   ├── shipmentService.js       # Canonical state machine engine
@@ -574,7 +572,6 @@ swifttrack/
 │   ├── customers/                   # Customer CRM & credit limits
 │   ├── orders/                      # Order engine & receipt printing
 │   ├── payments/                    # M-Pesa STK push & payment tenders
-│   ├── pos/                         # POS counter workflow & barcode scanner
 │   └── verify-system.js             # 14-flow end-to-end integration suite
 ├── Dockerfile                       # Multi-stage production container definition
 ├── docker-compose.yml               # PostgreSQL 16 + API + Worker orchestration
@@ -590,11 +587,11 @@ Comprehensive architecture, API contracts, incident runbooks, and production rea
 
 | Document | File Path | Scope & Focus |
 | :--- | :--- | :--- |
-| **System Architecture Specification** | [`docs/ARCHITECTURE.md`](file:///c:/Users/ariic/Documents/Logistics%20Platform/docs/ARCHITECTURE.md) | Component architecture, domain state machines, dual-engine `dbAdapter`, 27 migrations, retention, outbox pattern, and security pillars. |
-| **REST API Reference & Specification** | [`docs/API.md`](file:///c:/Users/ariic/Documents/Logistics%20Platform/docs/API.md) | Complete OpenAPI / REST endpoints, request/response JSON schemas, rate limits, status codes, and error code matrix. |
-| **Production Incident & Operations Runbook** | [`docs/RUNBOOK.md`](file:///c:/Users/ariic/Documents/Logistics%20Platform/docs/RUNBOOK.md) | Pre-flight checklists, PostgreSQL migration drills, snapshot backups, RPO/RTO targets, worker queue management, and emergency response playbooks. |
-| **Production Readiness Certification** | [`PROD-READINESS.md`](file:///c:/Users/ariic/Documents/Logistics%20Platform/PROD-READINESS.md) | Authoritative certification deliverable, 28-area readiness matrix, feature completion matrix, and attestation record. |
-| **Machine-Readable Attestation** | [`tests/production-readiness-certification.json`](file:///c:/Users/ariic/Documents/Logistics%20Platform/tests/production-readiness-certification.json) | Structured compliance metadata and operational domain seals. |
+| **System Architecture Specification** | [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) | Component architecture, domain state machines, dual-engine `dbAdapter`, 27 migrations, retention, outbox pattern, and security pillars. |
+| **REST API Reference & Specification** | [`docs/API.md`](./docs/API.md) | Complete OpenAPI / REST endpoints, request/response JSON schemas, rate limits, status codes, and error code matrix. |
+| **Production Incident & Operations Runbook** | [`docs/RUNBOOK.md`](./docs/RUNBOOK.md) | Pre-flight checklists, PostgreSQL migration drills, snapshot backups, RPO/RTO targets, worker queue management, and emergency response playbooks. |
+| **Production Readiness Certification** | [`PROD-READINESS.md`](./PROD-READINESS.md) | Authoritative certification deliverable, 28-area readiness matrix, feature completion matrix, and attestation record. |
+| **Machine-Readable Attestation** | [`tests/production-readiness-certification.json`](./tests/production-readiness-certification.json) | Structured compliance metadata and operational domain seals. |
 
 ---
 

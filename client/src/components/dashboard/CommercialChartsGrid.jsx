@@ -92,7 +92,7 @@ export function CommercialChartsGrid({
           <div className="mt-4 pt-3 border-t border-[#1e2532] flex items-center justify-between text-[11px] font-mono text-slate-400">
             <span className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-cyan-400" />
-              POS Walk-in + Courier Dispatch orders
+              Parcel Counter + Courier Dispatch orders
             </span>
             <span>Smooth Bezier Spline</span>
           </div>

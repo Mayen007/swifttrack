@@ -450,7 +450,6 @@ function makeRequest(path, options = {}) {
             assert.strictEqual(res.body.openapi, '3.1.0');
             assert(res.body.info, 'OpenAPI must contain info object');
             assert(res.body.paths['/auth/login'], 'Must document /auth/login');
-            assert(res.body.paths['/pos/checkout'], 'Must document /pos/checkout');
             assert(res.body.paths['/inventory'], 'Must document /inventory');
             assert(res.body.components.securitySchemes.BearerAuth, 'Must define BearerAuth scheme');
             assert(!res.body.components.securitySchemes.IdempotencyKey, 'Idempotency-Key must not be an auth scheme');

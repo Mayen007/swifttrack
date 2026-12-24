@@ -51,7 +51,6 @@ export function AuditFilters({
             className="bg-[#181d28] border border-[#222834] rounded px-2.5 py-1 text-xs font-mono text-slate-200 focus:outline-none focus:border-blue-500 cursor-pointer"
           >
             <option value="">ALL ACTIONS</option>
-            <option value="POS_SALE">POS_SALE</option>
             <option value="APPROVE_REFUND">APPROVE_REFUND</option>
             <option value="REJECT_REFUND">REJECT_REFUND</option>
             <option value="ASSIGN_DRIVER">ASSIGN_DRIVER</option>

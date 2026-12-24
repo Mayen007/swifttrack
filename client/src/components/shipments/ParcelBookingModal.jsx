@@ -1,4 +1,4 @@
-// client/src/components/pos/ParcelCounterBooking.jsx
+// client/src/components/shipments/ParcelBookingModal.jsx
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   Package,
@@ -1337,7 +1337,7 @@ export function ParcelCounterBooking({ user, selectedBranch, activeShift, onRefr
               {paymentMethod === 'CARD' && (
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-[11px] text-slate-400 mb-1">POS Card Auth / Ref Code</label>
+                    <label className="block text-[11px] text-slate-400 mb-1">Card Auth / Ref Code</label>
                     <input
                       type="text"
                       value={cardRef}

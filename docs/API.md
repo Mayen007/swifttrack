@@ -25,7 +25,7 @@ This specification document serves as the operational reference manual specifica
 ### Route Coverage & Reference Matrix
 The SwiftTrack backend mounts 32 versioned route modules under `/api/v1` (`server/routes/v1/index.js`), comprising 330+ registered endpoints. By architectural design:
 - **Logistics & Courier Reference:** Documented in detail in this guide (`docs/API.md`).
-- **Retail ERP, Inventory, Governance & General Admin:** Documented in the machine-readable OpenAPI specification at [`server/docs/openapi.json`](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/docs/openapi.json) and browsable interactively via `/api/v1/docs`.
+- **Retail ERP, Inventory, Governance & General Admin:** Documented in the machine-readable OpenAPI specification at [`server/docs/openapi.json`](../server/docs/openapi.json) and browsable interactively via `/api/v1/docs`.
 
 | Route Module | Primary Focus | Documentation Source |
 |---|---|---|

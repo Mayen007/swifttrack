@@ -32,7 +32,7 @@ async function request(endpoint, options = {}) {
 
 async function runTests() {
     console.log('================================================================');
-    console.log('[TEST] RUNNING SWIFTTRACK KENYA LOGISTICS + POS VERIFICATION SUITE');
+    console.log('[TEST] RUNNING SWIFTTRACK KENYA LOGISTICS VERIFICATION SUITE');
     console.log('================================================================\n');
 
     if (process.env.DB_CLIENT === 'postgres') {
@@ -162,15 +162,6 @@ async function runTests() {
         assert.strictEqual(cashierAdjust.status, 403, 'Cashier was erroneously allowed to adjust inventory!');
         console.log('  [PASS] Cashier blocked from adjusting stock (403 Forbidden)');
 
-        // Dispatcher attempting POS checkout
-        const dispatcherCheckout = await request('/api/pos/checkout', {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${dispatcherToken}` },
-            body: JSON.stringify({ items: [{ product_id: 1, quantity: 1 }], payment_method: 'CASH' })
-        });
-        assert.strictEqual(dispatcherCheckout.status, 403, 'Dispatcher was erroneously allowed to checkout POS sale!');
-        console.log('  [PASS] Dispatcher blocked from POS checkout (403 Forbidden)');
-
         // Cashier attempting to approve refund
         const cashierApprove = await request('/api/refunds/1/approve', {
             method: 'POST',
@@ -179,97 +170,6 @@ async function runTests() {
         assert.strictEqual(cashierApprove.status, 403, 'Cashier was erroneously allowed to approve a refund!');
         console.log('  [PASS] Cashier blocked from approving refunds (403 Forbidden)\n');
 
-        // -------------------------------------------------------------
-        // TEST 4: POS Sale, Atomic Stock Deduction & Inventory Movements
-        // -------------------------------------------------------------
-        console.log('> TEST 4: POS Checkout, Stock Deduction & Ledger Creation...');
-
-        // Check stock of Product 1 (Heavy Duty Box) before checkout
-        const stockRowBefore = await dbAdapter.get('SELECT quantity_on_hand FROM inventory WHERE warehouse_id = 1 AND product_id = 1');
-        const stockBefore = stockRowBefore ? Number(stockRowBefore.quantity_on_hand) : 0;
-
-        // Ensure cashier has an active shift for POS transactions
-        const currentShift = await request('/api/pos/shift/current', {
-            headers: { Authorization: `Bearer ${cashierToken}` }
-        });
-        if (!currentShift.data?.shift) {
-            await request('/api/pos/shift/open', {
-                method: 'POST',
-                headers: { Authorization: `Bearer ${cashierToken}` },
-                body: JSON.stringify({ opening_float: 5000, notes: 'Verification test shift' })
-            });
-        }
-
-        const posSale = await request('/api/pos/checkout', {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${cashierToken}` },
-            body: JSON.stringify({
-                customer_id: 1,
-                items: [{ product_id: 1, quantity: 3, unit_price: 180.0, discount_amount: 0 }],
-                payment_method: 'MPESA',
-                mpesa_phone: '+254722000004',
-                mpesa_receipt: 'RKB88390XX'
-            })
-        });
-
-        assert.strictEqual(posSale.status, 201, 'POS sale checkout failed');
-        assert.strictEqual(posSale.data.success, true);
-        const saleNumber = posSale.data.sale.sale_number;
-        console.log(`  [PASS] POS sale completed successfully: ${saleNumber}`);
-
-        // Verify stock deducted
-        const stockRowAfter = await dbAdapter.get('SELECT quantity_on_hand FROM inventory WHERE warehouse_id = 1 AND product_id = 1');
-        const stockAfter = stockRowAfter ? Number(stockRowAfter.quantity_on_hand) : 0;
-        assert.strictEqual(stockAfter, stockBefore - 3, 'Stock was not decremented correctly');
-        console.log(`  [PASS] Stock accurately decremented from ${stockBefore} to ${stockAfter}`);
-
-        // Verify immutable inventory_movements record exists
-        const movement = await dbAdapter.get('SELECT * FROM inventory_movements WHERE reference_id = ?', [saleNumber]);
-        assert.ok(movement, 'No inventory_movements record was created for the sale');
-        assert.strictEqual(movement.movement_type, 'SALE_DEDUCTION');
-        assert.strictEqual(Number(movement.quantity_change), -3);
-        console.log('  [PASS] Immutable stock movement ledger entry verified (SALE_DEDUCTION -3)\n');
-
-        // -------------------------------------------------------------
-        // TEST 5: Refund Workflow (Cashier Request -> Manager Approval -> Restock)
-        // -------------------------------------------------------------
-        console.log('> TEST 5: Refund Approval Workflow & Inventory Restock...');
-
-        // Cashier submits refund request
-        const refundReq = await request('/api/refunds/request', {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${cashierToken}` },
-            body: JSON.stringify({
-                sale_number: saleNumber,
-                amount: posSale.data.sale.total_amount || 540.0,
-                reason: 'Customer returned 3 items in mint condition'
-            })
-        });
-        assert.strictEqual(refundReq.status, 201, 'Refund request failed');
-        const reqNumber = refundReq.data.refund_request_number;
-        console.log(`  [PASS] Cashier submitted refund request: ${reqNumber} (Status: PENDING_APPROVAL)`);
-
-        // Find request ID
-        const reqDb = await dbAdapter.get('SELECT id FROM refund_requests WHERE refund_request_number = ?', [reqNumber]);
-
-        // Branch Manager Nairobi approves the refund
-        const approveRefund = await request(`/api/refunds/${reqDb.id}/approve`, {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${mgrNrbToken}` }
-        });
-        assert.strictEqual(approveRefund.status, 200, 'Manager refund approval failed');
-        console.log(`  [PASS] Branch Manager approved refund ${reqNumber}`);
-
-        // Verify stock restored
-        const stockRowRestored = await dbAdapter.get('SELECT quantity_on_hand FROM inventory WHERE warehouse_id = 1 AND product_id = 1');
-        const stockRestored = stockRowRestored ? Number(stockRowRestored.quantity_on_hand) : 0;
-        assert.strictEqual(stockRestored, stockAfter + 3, 'Stock was not restored upon refund approval');
-        console.log(`  [PASS] Inventory automatically restocked back to ${stockRestored}`);
-
-        // Verify movement ledger has SALE_RETURN
-        const returnMovement = await dbAdapter.get("SELECT * FROM inventory_movements WHERE movement_type = 'SALE_RETURN' AND reason LIKE ?", [`%${reqNumber}%`]);
-        assert.ok(returnMovement, 'SALE_RETURN movement record was not recorded');
-        console.log('  [PASS] Stock movement ledger verified for SALE_RETURN\n');
 
         // -------------------------------------------------------------
         // TEST 6: Logistics Dispatch & Mobile Driver Proof of Delivery
@@ -596,9 +496,9 @@ async function runTests() {
         console.log('  [PASS] Verified dual-hub ledger entries (TRANSFER_OUT & TRANSFER_IN)\n');
 
         // -------------------------------------------------------------
-        // TEST 13: POS Catalog & Pricing Schema Integrity
+        // TEST 13: Catalog & Pricing Schema Integrity
         // -------------------------------------------------------------
-        console.log('> TEST 13: POS Product Catalog & Pricing Integrity Check...');
+        console.log('> TEST 13: Product Catalog & Pricing Integrity Check...');
 
         // 1. GET /api/products as Cashier
         const prodsRes = await request('/api/products', {
@@ -612,18 +512,6 @@ async function runTests() {
         assert.ok(firstProd.category, `Product category missing: ${firstProd.category}`);
         assert.ok(firstProd.category_name, `Product category_name missing: ${firstProd.category_name}`);
         console.log(`  [PASS] Verified /api/products returns dual price/selling_price (${firstProd.price}) and category (${firstProd.category})`);
-
-        // 2. GET /api/pos/products as Cashier
-        const posProdsRes = await request('/api/pos/products', {
-            headers: { Authorization: `Bearer ${cashierToken}` }
-        });
-        assert.strictEqual(posProdsRes.status, 200, 'POS products listing failed');
-        assert.ok(Array.isArray(posProdsRes.data) && posProdsRes.data.length > 0, 'No POS products returned');
-        const posFirstProd = posProdsRes.data[0];
-        assert.ok(posFirstProd.price !== undefined && posFirstProd.price > 0, `POS product price missing or 0: ${posFirstProd.price}`);
-        assert.ok(posFirstProd.selling_price !== undefined && posFirstProd.selling_price > 0, `POS product selling_price missing or 0: ${posFirstProd.selling_price}`);
-        assert.ok(posFirstProd.category, `POS product category missing: ${posFirstProd.category}`);
-        console.log(`  [PASS] Verified /api/pos/products returns dual price/selling_price (${posFirstProd.price}) and category (${posFirstProd.category})`);
 
         // 3. Barcode lookup
         const barcodeProdRes = await request(`/api/products/barcode/${firstProd.barcode}`, {

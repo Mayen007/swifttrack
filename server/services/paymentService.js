@@ -79,7 +79,7 @@ async function recordAuditTrail(intentId, fromStatus, toStatus, actorType, actor
 }
 
 /**
- * 1. Create a Payment Intent (Decoupled from POS/Orders)
+ * 1. Create a Payment Intent (Decoupled from Orders)
  * Enforces strict Idempotency: duplicate request with same idempotency_key returns existing intent.
  */
 async function createPaymentIntent(data, user) {
@@ -243,7 +243,7 @@ async function processIntent(intentId, options = {}, user) {
         };
     }
 
-    // --- CASE B: CARD (POS Terminal / Gateway) ---
+    // --- CASE B: CARD (Counter Terminal / Gateway) ---
     if (method === 'CARD') {
         const cardRef = options.card_reference || `CARD-AUTH-${Date.now().toString().slice(-6)}`;
         return dbAdapter.withTransaction(async (tx) => {

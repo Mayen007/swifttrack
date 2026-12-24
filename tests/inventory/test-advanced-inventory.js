@@ -318,42 +318,9 @@ async function runTest(name, fn) {
     });
 
     // -------------------------------------------------------------
-    // TEST 6: COGS & Margin Tracking on Sale Checkout
+    // TEST 6: Reorder Alerts Engine
     // -------------------------------------------------------------
-    await runTest('6.1: POS checkout calculates COGS, gross profit, and margin %', async () => {
-      const pId = await createTestProduct({ sku: `SKU-POS-${ts}`, name: 'Paint Can', costPrice: 200, sellingPrice: 300 });
-      await getOrInitInventory(warehouse.id, pId, branch.id);
-      await dbAdapter.run('UPDATE inventory SET quantity_on_hand = 10, quantity_available = 10 WHERE warehouse_id = ? AND product_id = ?', [warehouse.id, pId]);
-
-      const res = await makeRequest('/api/pos/checkout', {
-        method: 'POST',
-        body: {
-          branch_id: branch.id,
-          items: [{ product_id: pId, quantity: 2, unit_price: 300 }],
-          payment_method: 'CASH',
-          amount_tendered: 1000
-        }
-      });
-
-      assert.strictEqual(res.status, 201);
-      const sale = res.body.sale;
-      assert.ok(sale);
-      createdSaleNumbers.push(sale.sale_number);
-
-      // 2 units * cost 200 = 400 COGS. Selling price 300 * 2 = 600.
-      assert.strictEqual(Number(sale.total_cogs), 400);
-      assert.strictEqual(Number(sale.gross_profit), 200);
-      assert.strictEqual(Number(Number(sale.gross_margin_pct).toFixed(1)), 33.3);
-
-      const dbSale = await dbAdapter.get('SELECT total_cogs, gross_profit, gross_margin_pct FROM sales WHERE id = ?', [sale.id]);
-      assert.strictEqual(Number(dbSale.total_cogs), 400);
-      assert.strictEqual(Number(dbSale.gross_profit), 200);
-    });
-
-    // -------------------------------------------------------------
-    // TEST 7: Reorder Alerts Engine
-    // -------------------------------------------------------------
-    await runTest('7.1: Reorder alert triggers when available <= threshold and computes deficit', async () => {
+    await runTest('6.1: Reorder alert triggers when available <= threshold and computes deficit', async () => {
       const pId = await createTestProduct({
         sku: `SKU-ALERT-${ts}`,
         name: 'Hammer 500g',
@@ -374,96 +341,6 @@ async function runTest(name, fn) {
       assert.strictEqual(itemAlert.deficit, 10);
       assert.strictEqual(itemAlert.suggestedReorderQty, 50); // deficit (10) + reorderQty (40)
     });
-
-    // -------------------------------------------------------------
-    // TEST 8: ACCEPTANCE TEST (Strict Race Condition / Concurrency Guard)
-    // -------------------------------------------------------------
-    await runTest('8.1: ACCEPTANCE TEST - Simultaneous sales competing for final unit (Stock = 1)', async () => {
-      const pId = await createTestProduct({
-        sku: `SKU-FINAL-${ts}`,
-        name: 'Exclusive Final Item',
-        costPrice: 1000,
-        sellingPrice: 1500
-      });
-
-      // EXACT STARTING CONDITION: Stock = 1
-      await getOrInitInventory(warehouse.id, pId, branch.id);
-      await dbAdapter.run(`
-        UPDATE inventory
-        SET quantity_on_hand = 1,
-            quantity_available = 1,
-            quantity_reserved = 0,
-            quantity_in_transit = 0,
-            quantity_damaged = 0,
-            quantity_expired = 0
-        WHERE warehouse_id = ? AND product_id = ?
-      `, [warehouse.id, pId]);
-
-      const initialInv = await dbAdapter.get('SELECT * FROM inventory WHERE warehouse_id = ? AND product_id = ?', [warehouse.id, pId]);
-      assert.strictEqual(Number(initialInv.quantity_on_hand), 1, 'Initial ON_HAND must be exactly 1');
-      assert.strictEqual(Number(initialInv.quantity_available), 1, 'Initial AVAILABLE must be exactly 1');
-      assertInventoryInvariant(initialInv, 'pre-concurrency');
-
-      // Prepare two simultaneous sale checkouts
-      const checkoutPayload = {
-        branch_id: branch.id,
-        items: [{ product_id: pId, quantity: 1, unit_price: 1500 }],
-        payment_method: 'CASH',
-        amount_tendered: 1500,
-        notes: 'Concurrency test checkout'
-      };
-
-      // FIRE SIMULTANEOUS REQUESTS
-      const [resA, resB] = await Promise.all([
-        makeRequest('/api/pos/checkout', { method: 'POST', body: checkoutPayload }),
-        makeRequest('/api/pos/checkout', { method: 'POST', body: checkoutPayload })
-      ]);
-
-      const statuses = [resA.status, resB.status];
-      const responses = [resA, resB];
-
-      // Track successful sales for cleanup
-      for (const r of responses) {
-        if (r.status === 201 && r.body?.sale?.sale_number) {
-          createdSaleNumbers.push(r.body.sale.sale_number);
-        }
-      }
-
-      // 1. One sale MUST succeed (HTTP 201)
-      assert.ok(statuses.includes(201), `Expected one sale to succeed (201), got: ${JSON.stringify(statuses)}`);
-
-      // 2. The other sale MUST be rejected (HTTP 409 Conflict)
-      assert.ok(statuses.includes(409), `Expected second sale to be rejected with 409 Conflict, got: ${JSON.stringify(statuses)}`);
-
-      // Identify success and conflict
-      const successRes = responses.find(r => r.status === 201);
-      const conflictRes = responses.find(r => r.status === 409);
-
-      assert.ok(successRes, 'Success response must exist');
-      assert.ok(conflictRes, 'Conflict response must exist');
-      assert.strictEqual(conflictRes.body.code, 'STOCK_CONFLICT');
-
-      // 3. Final Stock MUST BE EXACTLY 0
-      const finalInv = await dbAdapter.get('SELECT * FROM inventory WHERE warehouse_id = ? AND product_id = ?', [warehouse.id, pId]);
-      assert.strictEqual(Number(finalInv.quantity_on_hand), 0, 'Final ON_HAND must be exactly 0');
-      assert.strictEqual(Number(finalInv.quantity_available), 0, 'Final AVAILABLE must be exactly 0');
-
-      // 4. NO NEGATIVE INVENTORY: All buckets >= 0
-      assert.ok(Number(finalInv.quantity_on_hand) >= 0, 'quantity_on_hand must not be negative');
-      assert.ok(Number(finalInv.quantity_available) >= 0, 'quantity_available must not be negative');
-      assert.ok(Number(finalInv.quantity_reserved) >= 0, 'quantity_reserved must not be negative');
-      assert.ok(Number(finalInv.quantity_damaged) >= 0, 'quantity_damaged must not be negative');
-      assert.ok(Number(finalInv.quantity_expired) >= 0, 'quantity_expired must not be negative');
-      assert.ok(Number(finalInv.quantity_in_transit) >= 0, 'quantity_in_transit must not be negative');
-
-      // Mathematical invariant holds
-      assertInventoryInvariant(finalInv, 'post-concurrency');
-
-      console.log('  → Sale A: HTTP 201 Created (Stock acquired)');
-      console.log('  → Sale B: HTTP 409 Conflict (Stock rejected)');
-      console.log('  → Final Stock: On-Hand = 0, Available = 0, No Negative Inventory');
-    });
-
     console.log('\n============================================================');
     console.log(`TOTAL TESTS: ${totalTests}`);
     console.log(`PASSED:      ${passedTests}`);

@@ -152,7 +152,7 @@ console.table(results.map(r => ({
 
 if (allPassed) {
     const attestation = {
-        platform: 'SwiftTrack Kenya Enterprise Logistics + Retail POS Platform',
+        platform: 'SwiftTrack Kenya Enterprise Logistics Platform',
         phase: 'Phase 1: Architecture, Authentication, Database, API Foundation & Security',
         status: 'CERTIFIED_PRODUCTION_READY',
         timestamp: new Date().toISOString(),

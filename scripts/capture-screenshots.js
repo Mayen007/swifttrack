@@ -5,7 +5,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 
-const CHROME_PATH = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+const CHROME_PATH = process.env.CHROME_PATH
+    || [
+        'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+        'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+        '/usr/bin/google-chrome',
+        '/usr/bin/chromium',
+        '/usr/bin/chromium-browser'
+    ].find(candidate => fs.existsSync(candidate));
 const SCREENSHOT_DIR = path.resolve(__dirname, '../.design/multi-branch-platform/screenshots');
 
 if (!fs.existsSync(SCREENSHOT_DIR)) {
@@ -57,6 +64,10 @@ class CDPClient {
 }
 
 async function capture() {
+    if (!CHROME_PATH) {
+        throw new Error('Chrome executable not found. Set CHROME_PATH or install Chrome/Chromium in a standard system location.');
+    }
+
     console.log('📸 Starting automated design review screenshot capture...');
 
     // 1. Obtain admin token via API
@@ -169,19 +180,6 @@ async function capture() {
         await takeScreenshot('review-dashboard-light-desktop-1280.png', 1280, 800);
         await takeScreenshot('review-dashboard-light-tablet-768.png', 768, 1024);
         await takeScreenshot('review-dashboard-light-mobile-375.png', 375, 812);
-
-        // --- 4. POS Register View ---
-        console.log('\n--- Capturing POS Register View ---');
-        await setAppSession('dark', '1');
-        await cdp.send('Runtime.evaluate', {
-            expression: `
-                const posBtn = Array.from(document.querySelectorAll('button, a')).find(el => el.textContent.includes('Cashier POS') || el.textContent.includes('POS'));
-                if (posBtn) posBtn.click();
-            `
-        });
-        await sleep(1500);
-        await takeScreenshot('review-pos-desktop-1280.png', 1280, 800);
-        await takeScreenshot('review-pos-mobile-375.png', 375, 812);
 
         // --- 5. Dispatch Kanban Board ---
         console.log('\n--- Capturing Dispatch Board View ---');

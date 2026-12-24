@@ -1,5 +1,5 @@
 -- ==============================================================================
--- PRODUCTION RELATIONAL SCHEMA FOR SINGLE-TENANT MULTI-BRANCH LOGISTICS + POS
+-- PRODUCTION RELATIONAL SCHEMA FOR SINGLE-TENANT MULTI-BRANCH LOGISTICS
 -- Database: SQLite (Node.js 24 node:sqlite engine with WAL & Foreign Keys)
 -- Company: SwiftTrack Kenya Logistics Ltd (Single Owner - No tenant_id)
 -- Primary Isolation Key: branch_id
@@ -67,7 +67,7 @@ INSERT OR IGNORE INTO roles (id, name, display_name, description, is_system) VAL
     (1, 'SUPER_ADMIN', 'Super Admin', 'Company-wide complete control over all operations, settings, and branches', 1),
     (2, 'BRANCH_MANAGER', 'Branch Manager', 'Manages branch inventory, staff, approvals, expenses, and performance', 1),
     (3, 'DISPATCHER', 'Dispatcher', 'Logistics operations, driver assignment, routing, and delivery tracking', 1),
-    (4, 'CASHIER', 'Cashier', 'POS terminal operator, fast customer checkout, returns, and payments', 1),
+    (4, 'CASHIER', 'Cashier', 'Counter parcel intake, waybill booking, and payment processing', 1),
     (5, 'DRIVER', 'Driver', 'Mobile delivery driver, proof-of-delivery capture, exception reporting', 1);
 
 -- 5. PERMISSIONS
@@ -586,7 +586,7 @@ CREATE TABLE IF NOT EXISTS orders (
     order_number TEXT NOT NULL UNIQUE,
     customer_id INTEGER REFERENCES customers(id) ON DELETE RESTRICT,
     cashier_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
-    order_type TEXT NOT NULL DEFAULT 'POS_WALKIN', -- POS_WALKIN, DELIVERY_ORDER
+    order_type TEXT NOT NULL DEFAULT 'DELIVERY_ORDER',
     status TEXT NOT NULL DEFAULT 'PENDING', -- PENDING, CONFIRMED, PREPARING, READY_FOR_DISPATCH, DISPATCHED, DELIVERED, COMPLETED, CANCELLED
     subtotal REAL NOT NULL DEFAULT 0.0,
     discount_amount REAL NOT NULL DEFAULT 0.0,
@@ -685,7 +685,7 @@ CREATE TABLE IF NOT EXISTS cash_drawer_movements (
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- 18. SALES (Completed POS checkouts)
+-- 18. SALES (Completed commercial checkouts)
 CREATE TABLE IF NOT EXISTS sales (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     branch_id INTEGER NOT NULL REFERENCES branches(id) ON DELETE RESTRICT,

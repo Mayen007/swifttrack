@@ -187,12 +187,12 @@ To prevent state corruption, audit gaps, and ambiguous field realities, SwiftTra
 ## 5. Persistence & Database Architecture
 
 ### 5.1 Dual-Engine Adapter (`dbAdapter.js`)
-SwiftTrack uses an intelligent database abstraction layer ([server/db/dbAdapter.js](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/db/dbAdapter.js)) that normalizes SQL operations across:
+SwiftTrack uses an intelligent database abstraction layer ([server/db/dbAdapter.js](../server/db/dbAdapter.js)) that normalizes SQL operations across:
 1. **PostgreSQL 16**: Connection pooling, parameterized queries (`$1, $2, ...`), and explicit transactional blocks (`BEGIN`, `COMMIT`, `ROLLBACK`).
 2. **Node 24 Native SQLite**: High-performance local development and offline edge mode using `node:sqlite` in Write-Ahead Logging (`WAL`) mode with parameterized queries (`?`).
 
 ### 5.2 PostgreSQL 16 Authoritative Migration Architecture
-The authoritative production schema is structured into **27 sequential, transactional up migrations** (with rollback companions for `026` and `027`) in [server/db/postgres/migrations/](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/db/postgres/migrations/):
+The authoritative production schema is structured into **27 sequential, transactional up migrations** (with rollback companions for `026` and `027`) in [server/db/postgres/migrations/](../server/db/postgres/migrations/):
 
 ```
 001_initial_schema.sql                       -> Baseline 36 tables, foreign keys, unique constraints, audit immutability triggers
@@ -232,7 +232,7 @@ The authoritative production schema is structured into **27 sequential, transact
 - **Production data baseline**: Migration `024` removes the exact global sample tariffs previously inserted as defaults; production must be provisioned with approved live rates.
 
 ### 5.4 Domain Repository Registry
-All database operations pass through specialized repositories in [server/repositories/](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/repositories/):
+All database operations pass through specialized repositories in [server/repositories/](../server/repositories/):
 - `shipmentRepository` — Consignments, parcels, legs, waybills.
 - `transportRepository` — Linehaul corridors, runs, manifests, checkpoints.
 - `vehicleRepository` — Vehicle assets, types, maintenance, availability.
@@ -251,7 +251,7 @@ All database operations pass through specialized repositories in [server/reposit
 ### 6.1 Transactional Outbox Pattern
 To prevent dual-write inconsistencies between database mutations and external messaging providers:
 1. When a domain event occurs (e.g., `ShipmentBooked`, `OutForDelivery`, `PODCaptured`), an outbox record is inserted into `notification_outbox` within the **same atomic database transaction**.
-2. An isolated background worker ([server/workers/notificationWorker.js](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/workers/notificationWorker.js)) polls the queue at configurable intervals (`WORKER_INTERVAL_MS=15000`).
+2. An isolated background worker ([server/workers/notificationWorker.js](../server/workers/notificationWorker.js)) polls the queue at configurable intervals (`WORKER_INTERVAL_MS=15000`).
 3. Outbox dispatches execute with exponential backoff retries (`15s`, `30s`, `60s`, `120s`). Failed dispatches transition to `DEAD_LETTER` after maximum attempts for administrative review.
 
 ### 6.2 Durable Offline Operations Gateway
@@ -267,7 +267,7 @@ For remote depots and field drivers operating in low-connectivity zones:
 - **Password Hashing**: Native Node.js `crypto.scrypt` with 16-byte cryptographically secure dynamic random salts and constant-time timing-safe comparison (`crypto.timingSafeEqual`).
 - **Token Security**: 15-minute short-lived JWT access tokens paired with 7-day single-use rotating refresh tokens. Tokens are fingerprinted and invalidated immediately upon logout via database blacklist table `revoked_tokens`.
 - **Brute-Force Account Protection**: 5 consecutive invalid login attempts trigger an automated 15-minute account lockout (`HTTP 423 Locked`).
-- **Two-Factor Authentication (RFC 6238 TOTP)**: Zero-dependency native TOTP engine ([server/utils/totp.js](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/utils/totp.js)) supporting Base32 secret decoding, HMAC-SHA1 algorithm, 30-second window drift tolerance, and 8 single-use backup recovery codes.
+- **Two-Factor Authentication (RFC 6238 TOTP)**: Zero-dependency native TOTP engine ([server/utils/totp.js](../server/utils/totp.js)) supporting Base32 secret decoding, HMAC-SHA1 algorithm, 30-second window drift tolerance, and 8 single-use backup recovery codes.
 - **Principal-Bound Idempotency**: Mutating requests carrying an `Idempotency-Key` are authenticated before the key is evaluated. Records are stored in the durable `idempotency_keys` table (migration `015_logistics_hubs_and_foundations.sql`) under `(user_id, idempotency_key)`, with atomic `INSERT ... ON CONFLICT` claims, 2xx-only replay, and a 60-second stale-claim takeover. Unauthenticated requests and authentication endpoints bypass the middleware entirely, so credential failures are never cached, and keys can never collide across users.
 - **Enterprise Defense Headers**: Configured with Content Security Policy (CSP Level 3), HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, and origin-verified CORS.
 
@@ -275,7 +275,7 @@ For remote depots and field drivers operating in low-connectivity zones:
 
 ## 8. Operations Control Tower & Observability
 
-The Control Tower ([server/routes/controlTower.js](file:///c:/Users/ariic/Documents/Logistics%20Platform/server/routes/controlTower.js)) acts as the central nervous system of the logistics platform:
+The Control Tower ([server/routes/controlTower.js](../server/routes/controlTower.js)) acts as the central nervous system of the logistics platform:
 - **Corridor Transit Times**: Measures planned vs actual elapsed time across linehaul routes.
 - **Hub Dwell Heatmaps**: Identifies staging backlog and bays where parcel dwell time exceeds SLA thresholds.
 - **SLA Breach Telemetry**: Real-time identification of overdue consignments, stalled corridor legs, and unresolved custody exceptions.

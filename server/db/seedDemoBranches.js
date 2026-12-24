@@ -297,7 +297,7 @@ function seedAllBranchesDemoData() {
                 if (existingOrder) continue;
 
                 const isDelivery = (i % 3 === 0);
-                const orderType = isDelivery ? 'DELIVERY_ORDER' : 'POS_WALKIN';
+                const orderType = 'DELIVERY_ORDER';
 
                 // Pick 2 products
                 const p1 = products[(i * 3 + daysAgo * 2 + cfg.branchId) % products.length];
@@ -510,66 +510,6 @@ function seedAllBranchesDemoData() {
     }
 
     console.log(`  [OK] Successfully seeded ${totalOrdersCreated} orders, ${totalSalesCreated} sales with COGS line items, and ${totalDeliveriesCreated} deliveries.`);
-
-    // 8. Seed POS Held Sales per branch
-    console.log('\n[Demo] Seeding POS held carts per branch...');
-    const heldSales = [
-        {
-            branch_id: 1,
-            cashier_id: 4,
-            ref: 'HOLD-NRB-401',
-            cust_name: 'Walk-in Customer (Fetching cash)',
-            phone: '+254 721 999 888',
-            cart: '[{"id":1,"name":"Heavy Duty Corrugated Box (Large 60x40x40cm)","sku":"LOG-BX-01","barcode":"890123450001","price":180,"qty":5},{"id":4,"name":"Reinforced Fragile Packaging Tape 48mm x 100m","sku":"LOG-TP-01","barcode":"890123450004","price":290,"qty":2}]',
-            subtotal: 1480.0,
-            total: 1716.8,
-            notes: 'Customer stepped out to M-Pesa agent'
-        },
-        {
-            branch_id: 2,
-            cashier_id: 7,
-            ref: 'HOLD-MSA-201',
-            cust_name: 'Coast Express Cargo Courier',
-            phone: '+254 733 444 333',
-            cart: '[{"id":3,"name":"Industrial Stretch Film Roll 500mm x 300m","sku":"LOG-FLM-01","barcode":"890123450003","price":1450,"qty":4},{"id":5,"name":"Tamper-Evident Cargo Bolt Seals (Pack of 50)","sku":"LOG-SL-01","barcode":"890123450005","price":2600,"qty":2}]',
-            subtotal: 11000.0,
-            total: 12760.0,
-            notes: 'Verifying purchase order with port supervisor'
-        },
-        {
-            branch_id: 3,
-            cashier_id: 13,
-            ref: 'HOLD-KSM-301',
-            cust_name: 'Lake Basin Solar Contractor',
-            phone: '+254 711 665 544',
-            cart: '[{"id":11,"name":"Pure Sine Wave Solar Inverter 3.5kVA 24V","sku":"ELE-INV-01","barcode":"890123450011","price":46500,"qty":1},{"id":14,"name":"Fleet Asset Magnetic GPS Tracker (4G LTE)","sku":"ELE-GPS-01","barcode":"890123450014","price":4800,"qty":2}]',
-            subtotal: 56100.0,
-            total: 65076.0,
-            notes: 'Awaiting site manager confirmation via phone'
-        },
-        {
-            branch_id: 4,
-            cashier_id: 16,
-            ref: 'HOLD-NAK-401',
-            cust_name: 'Menengai Builder Wholesaler',
-            phone: '+254 722 887 766',
-            cart: '[{"id":6,"name":"Bamburi Portland Cement 32.5R (50kg Bag)","sku":"BLD-CMT-01","barcode":"890123450006","price":850,"qty":10},{"id":8,"name":"High Tensile Steel Binding Wire (25kg Roll)","sku":"BLD-ST-01","barcode":"890123450008","price":3850,"qty":2}]',
-            subtotal: 16200.0,
-            total: 18792.0,
-            notes: 'Waiting for pickup truck arrival'
-        }
-    ];
-
-    for (const h of heldSales) {
-        const exist = db.prepare('SELECT id FROM held_sales WHERE hold_reference = ?').get(h.ref);
-        if (!exist) {
-            db.prepare(`
-                INSERT INTO held_sales (branch_id, cashier_user_id, hold_reference, customer_name, customer_phone, cart_data_json, subtotal, total, notes)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            `).run(h.branch_id, h.cashier_id, h.ref, h.cust_name, h.phone, h.cart, h.subtotal, h.total, h.notes);
-            console.log(`  [OK] Provisioned held cart: ${h.ref} for Branch ${h.branch_id}`);
-        }
-    }
 
     // 9. Seed Refund Requests per branch
     console.log('\n[Demo] Seeding refund requests per branch...');

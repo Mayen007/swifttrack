@@ -1,5 +1,5 @@
 // server/db/seed.js
-// Comprehensive seed data for SwiftTrack Kenya Logistics & POS Platform
+// Comprehensive seed data for SwiftTrack Kenya Logistics Platform
 const { db, initSchema } = require('./database.js');
 const { hashPassword } = require('../utils/security.js');
 const { seedAllBranchesDemoData } = require('./seedDemoBranches.js');
@@ -46,7 +46,7 @@ function initProductionBootstrap({ includeDemoFixtures = false } = {}) {
                 1, 'SwiftTrack Kenya Logistics Ltd', 'CPR/2021/88921', 'P051234567Z', 16.0, 'KES',
                 '+254 700 123 456', 'info@swifttrack.co.ke', 'Enterprise Road, Industrial Area, Plot 42',
                 'Nairobi', 'Kenya',
-                '*** SWIFTTRACK KENYA LOGISTICS & POS ***\nYour Trusted Cross-Country Supply Partner',
+                '*** SWIFTTRACK KENYA LOGISTICS ***\nYour Trusted Cross-Country Supply Partner',
                 'Thank you for partnering with SwiftTrack Kenya!\neTIMS Certified Tax Invoice\nGoods once sold subject to return policy.',
                 1, '00'
             )
@@ -96,7 +96,7 @@ function initProductionBootstrap({ includeDemoFixtures = false } = {}) {
         { id: 1, name: 'SUPER_ADMIN', display_name: 'Super Admin', description: 'Company-wide complete control over all operations, settings, and branches' },
         { id: 2, name: 'BRANCH_MANAGER', display_name: 'Branch Manager', description: 'Manages branch inventory, staff, approvals, expenses, and performance' },
         { id: 3, name: 'DISPATCHER', display_name: 'Dispatcher', description: 'Logistics operations, driver assignment, routing, and delivery tracking' },
-        { id: 4, name: 'CASHIER', display_name: 'Cashier', description: 'POS terminal operator, fast customer checkout, returns, and payments' },
+        { id: 4, name: 'CASHIER', display_name: 'Cashier', description: 'Counter operator for parcel intake, waybills, and payments' },
         { id: 5, name: 'DRIVER', display_name: 'Driver', description: 'Mobile delivery driver, proof-of-delivery capture, exception reporting' }
     ];
 
@@ -123,8 +123,6 @@ function initProductionBootstrap({ includeDemoFixtures = false } = {}) {
         { id: 12, code: 'inventory:adjust:approve', module: 'Inventory', description: 'Approve stock adjustments' },
         { id: 13, code: 'inventory:transfer:request', module: 'Inventory', description: 'Request inter-branch stock transfer' },
         { id: 14, code: 'inventory:transfer:approve', module: 'Inventory', description: 'Approve inter-branch stock transfer' },
-        { id: 15, code: 'pos:sale:create', module: 'POS', description: 'Create POS sales and customer checkout' },
-        { id: 16, code: 'pos:payment:process', module: 'POS', description: 'Process payments via Cash, M-Pesa, Card' },
         { id: 17, code: 'refund:request', module: 'Sales', description: 'Request customer refund' },
         { id: 18, code: 'refund:approve', module: 'Sales', description: 'Approve customer refunds' },
         { id: 19, code: 'discount:approve', module: 'Sales', description: 'Approve large discounts > 10%' },
@@ -155,7 +153,7 @@ function initProductionBootstrap({ includeDemoFixtures = false } = {}) {
                 'branches:manage:own', 'users:create:own', 'products:manage',
                 'inventory:view:own', 'inventory:adjust:request', 'inventory:adjust:approve',
                 'inventory:transfer:request', 'inventory:transfer:approve',
-                'pos:sale:create', 'pos:payment:process', 'refund:request', 'refund:approve', 'discount:approve',
+                'refund:request', 'refund:approve', 'discount:approve',
                 'delivery:create', 'delivery:assign', 'delivery:update:all',
                 'reports:financial:own', 'expenses:create', 'expenses:approve', 'audit:view:own'
             ]
@@ -169,7 +167,7 @@ function initProductionBootstrap({ includeDemoFixtures = false } = {}) {
         {
             role_id: 4,
             perm_codes: [
-                'inventory:view:own', 'pos:sale:create', 'pos:payment:process', 'refund:request', 'reports:shift:own'
+                'inventory:view:own', 'refund:request', 'reports:shift:own'
             ]
         },
         {
@@ -565,14 +563,14 @@ function seedDemoSimulation() {
     console.log('[Demo] Seeding sample orders, sales, and deliveries...');
     const existingOrders = db.prepare('SELECT count(*) as cnt FROM orders').get();
     if (existingOrders.cnt === 0) {
-        // Order 1: Walk-in POS Sale already completed
+        // Order 1: Completed commercial delivery order
         db.prepare(`
             INSERT INTO orders (
                 id, branch_id, order_number, customer_id, cashier_user_id, order_type,
                 status, subtotal, discount_amount, tax_amount, total_amount, payment_status,
                 delivery_required
             ) VALUES (
-                1, 1, 'ORD-NRB-1001', 1, 4, 'POS_WALKIN',
+                1, 1, 'ORD-NRB-1001', 1, 4, 'DELIVERY_ORDER',
                 'COMPLETED', 2960.0, 0.0, 473.6, 3433.6, 'PAID', 0
             )
         `).run();
@@ -668,19 +666,6 @@ function seedDemoSimulation() {
             VALUES (2, 'ASSIGNED', 'Assigned to Driver Joseph Kiprop with Van KBZ 891L', -1.3032, 36.8456, 3),
                    (2, 'PICKED_UP', 'Goods checked and loaded at Loading Bay 2', -1.3032, 36.8456, 5),
                    (2, 'IN_TRANSIT', 'En route via Expressway to Westlands', -1.2721, 36.8122, 5)
-        `).run();
-
-        // Sample Held Sale for POS quick test
-        db.prepare(`
-            INSERT INTO held_sales (
-                id, branch_id, cashier_user_id, hold_reference, customer_name,
-                customer_phone, cart_data_json, subtotal, total, notes
-            ) VALUES (
-                1, 1, 4, 'HOLD-NRB-401', 'Walk-in Customer (Fetching cash)',
-                '+254 721 999 888',
-                '[{"id":1,"name":"Heavy Duty Corrugated Box (Large 60x40x40cm)","sku":"LOG-BX-01","barcode":"890123450001","price":180,"qty":5},{"id":4,"name":"Reinforced Fragile Packaging Tape 48mm x 100m","sku":"LOG-TP-01","barcode":"890123450004","price":290,"qty":2}]',
-                1480.0, 1716.8, 'Customer stepped out to M-Pesa agent'
-            )
         `).run();
 
         // Sample Pending Refund Request for Branch Manager Approval
@@ -789,7 +774,7 @@ function ensureRichChartTelemetry() {
                 if (existing) continue;
 
                 const isDelivery = (i % 5 === 0 || i % 5 === 2);
-                const orderType = isDelivery ? 'DELIVERY_ORDER' : 'POS_WALKIN';
+                const orderType = 'DELIVERY_ORDER';
                 
                 const p1 = products[(i + d.daysAgo * 3) % products.length];
                 const p2 = products[(i * 2 + 1) % products.length];

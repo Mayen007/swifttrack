@@ -49,7 +49,7 @@ const cashierUser = {
     id: 4,
     roleName: 'CASHIER',
     branchId: 1,
-    full_name: 'Main POS Cashier'
+    full_name: 'Main Counter Cashier'
 };
 
 // State variables to hold records across tests
@@ -239,8 +239,8 @@ let testCustomerNumber;
         assert.ok(statusNotes[1].note_text.includes('SUSPENDED'));
     });
 
-    // Test 6: Operational Guards in POS and Orders for Inactive Customers
-    await runTest('POS and Delivery Order Creation Blocked when Customer is Inactive', async () => {
+    // Test 6: Operational Guards for Inactive Customers
+    await runTest('Delivery Order Creation Blocked when Customer is Inactive', async () => {
         // 1. Verify customer is currently BLOCKED
         const cust = await dbAdapter.get('SELECT status FROM customers WHERE id = ?', [testCustomerId]);
         assert.strictEqual(cust.status, 'BLOCKED');
@@ -273,7 +273,7 @@ let testCustomerNumber;
                     branch_id, order_number, customer_id, cashier_user_id, order_type,
                     status, subtotal, discount_amount, tax_amount, total_amount, payment_status,
                     delivery_required, delivery_address, delivery_city
-                ) VALUES (1, ?, ?, 2, 'POS_WALKIN', 'COMPLETED', ?, 0, ?, ?, 'PAID', ?, 'Enterprise Road', 'Nairobi')
+                ) VALUES (1, ?, ?, 2, 'DELIVERY_ORDER', 'COMPLETED', ?, 0, ?, ?, 'PAID', ?, 'Enterprise Road', 'Nairobi')
             `, [orderNumber, testCustomerId, subtotal, taxAmount, totalAmount, dbAdapter.isPostgres ? false : 0]);
             const orderId = ordRes.insertId;
 

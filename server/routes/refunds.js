@@ -6,7 +6,7 @@ const { authenticateToken, requireRole, enforceBranchIsolation, authorize } = re
 const { logAuditEvent } = require('../middleware/audit.js');
 
 // GET /api/refunds or /api/refunds/queue - List refund requests (Branch Manager sees own branch, Super Admin sees all)
-router.get(['/', '/queue'], authenticateToken, authorize('pos', 'view'), async (req, res, next) => {
+router.get(['/', '/queue'], authenticateToken, authorize('refund', 'view'), async (req, res, next) => {
     try {
         let query = `
             SELECT rr.*, s.sale_number, s.total_amount as sale_total, s.created_at as sale_date,
@@ -43,7 +43,7 @@ router.get(['/', '/queue'], authenticateToken, authorize('pos', 'view'), async (
 });
 
 // POST /api/refunds/request - Cashier or Branch Manager requests a refund
-router.post('/request', authenticateToken, authorize('pos', 'refund_request'), async (req, res, next) => {
+router.post('/request', authenticateToken, authorize('refund', 'request'), async (req, res, next) => {
     try {
         const { sale_number, amount, reason } = req.body;
 
@@ -113,7 +113,7 @@ router.post('/request', authenticateToken, authorize('pos', 'refund_request'), a
 });
 
 // POST /api/refunds/:id/approve - Branch Manager or Super Admin approves refund
-router.post('/:id/approve', authenticateToken, authorize('pos', 'refund_approve', { entityTable: 'refund_requests', preventSelfApproval: true, ownerColumn: 'cashier_user_id' }), async (req, res, next) => {
+router.post('/:id/approve', authenticateToken, authorize('refund', 'approve', { entityTable: 'refund_requests', preventSelfApproval: true, ownerColumn: 'cashier_user_id' }), async (req, res, next) => {
     try {
         const requestId = Number(req.params.id);
         const refundReq = req.targetEntity || await dbAdapter.get('SELECT * FROM refund_requests WHERE id = ?', [requestId]);
@@ -217,7 +217,7 @@ router.post('/:id/approve', authenticateToken, authorize('pos', 'refund_approve'
 });
 
 // POST /api/refunds/:id/reject - Branch Manager rejects refund request
-router.post('/:id/reject', authenticateToken, authorize('pos', 'refund_approve', { entityTable: 'refund_requests' }), async (req, res, next) => {
+router.post('/:id/reject', authenticateToken, authorize('refund', 'approve', { entityTable: 'refund_requests' }), async (req, res, next) => {
     try {
         const requestId = Number(req.params.id);
         const { rejection_reason } = req.body;
